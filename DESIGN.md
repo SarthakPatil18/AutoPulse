@@ -1,79 +1,85 @@
-# AutoPulse Design System (`DESIGN.md`)
+# AutoPulse UI Design Specification (Progressive-Disclosure Architecture)
 
-> Adapted directly from the **Cursor (`cursor.com`)** design system on [OpenDesignMD](https://opendesignmd.com/designs/cursor/) / [GetDesign.md](https://getdesign.md/cursor/design-md) paired with **Utilitarian Industrial Editorial** principles ([UX Planet #38](https://uxplanet.org/50-design-styles-every-designer-should-know-for-better-prompting-56c09d55db62)).
-> Every new screen, modal, or component added by a coding agent MUST strictly adhere to these tokens and rules.
+## 1. Visual Design Philosophy & Aesthetics
 
----
+AutoPulse replaces crowded multi-column dashboards with a focused, **progressive-disclosure decision stage**. Instead of overwhelming an engineering manager or plant director with simultaneous sidebars, terminals, raw markdown, and scrolling tables, the interface presents **one focal decision card at a time**, guiding the user through the 4 critical phases of cross-system incident remediation:
 
-## 1. Visual Philosophy
-
-AutoPulse rejects generic "dark-navy + glowing-cyan AI dashboard slop" in favor of **quiet, editorial engineering precision**:
-- **Warm Drafting-Paper Canvas (`#f7f7f4`)** paired with **Warm Carbon Ink (`#26251e`)** — never pure `#ffffff` page floors and never cold `#000000` ink.
-- **Hairline-Only Depth (Zero Drop Shadows)**: Cards (`#ffffff`) and IDE/inspector panes (`#fafaf7`) separate from the `#f7f7f4` floor solely via `1px solid #e6e5e0` hairlines.
-- **Single Scarce Brand Voltage (`#f54e00` Signal Orange)**: Reserved strictly for the brand mark accent and primary execution CTAs. Never introduce secondary neon accents.
-- **Editorial Weight-400 Display Type + `JetBrains Mono` Everywhere Else**: Display headings stay at **weight `400`** with negative tracking (`-0.3px` to `-1.4px`). Every technical surface (lot IDs, ASN codes, temperatures, latencies, JSON-RPC wire frames, SQLite telemetry, and CLI logs) renders in **`JetBrains Mono`**.
-- **Signature 5-Token Agent Timeline Pill Palette**: Pastel pills (`#dfa88f`, `#9fc9a2`, `#9fbbe0`, `#c0a8dd`, `#c08532`) mark in-product MCP agent stages (`Plan`, `QMS`, `MES`, `Discover`, `Committed`) without competing with `#f54e00` action buttons.
+1. **Trace Lot Exposure** (Cross-System Triage: `plant-mes` × `warranty-qms`)
+2. **Approve Containment** (Synapse Custom Composed Workflow + Human Gate)
+3. **Live Tool Discovery** (Capability Gap → `synapse build --discover`)
+4. **Line Hot-Swap** (Zero-Downtime Remediation + Executive Audit Brief)
 
 ---
 
-## 2. Color Tokens (Exact Hex Values)
+## 2. Color & Surface Tokens
 
-| CSS Variable | Hex | Role |
-| :--- | :--- | :--- |
-| `--primary` | `#f54e00` | Primary CTA fill & brand pulse mark (used scarcely) |
-| `--primary-active` | `#d04200` | Primary CTA hover / active state |
-| `--on-primary` | `#ffffff` | Text on `--primary` and `--timeline-done` |
-| `--canvas` | `#f7f7f4` | Warm cream page floor & top navigation background |
-| `--canvas-soft` | `#fafaf7` | Inset inspector panes, wire rail, table headers |
-| `--surface-card` | `#ffffff` | Primary card & workspace surface |
-| `--surface-strong` | `#e6e5e0` | Neutral pill badges & subtle fills |
-| `--ink` | `#26251e` | Display headings, primary numerals, featured inverted card fill |
-| `--body` | `#5a5852` | Running editorial and analytical copy |
-| `--muted` | `#807d72` | Secondary labels, timestamps, captions |
-| `--muted-soft` | `#a09c92` | Disabled states & placeholders |
-| `--hairline` | `#e6e5e0` | Default `1px` card & pane divider |
-| `--hairline-soft` | `#efeee8` | Subtle internal row divider |
-| `--hairline-strong` | `#cfcdc4` | Secondary button & input outline |
-| `--timeline-thinking` | `#dfa88f` | Peach — Dry-Run / Guarded Plan stage |
-| `--timeline-grep` | `#9fc9a2` | Mint — `warranty-qms` MCP read stage |
-| `--timeline-read` | `#9fbbe0` | Pastel Blue — `plant-mes` MCP read stage |
-| `--timeline-edit` | `#c0a8dd` | Lavender — `synapse build --discover` / Custom tool stage |
-| `--timeline-done` | `#c08532` | Warm Gold (`#ffffff` text) — Committed / Verified stage |
-| `--semantic-error` | `#cf2d56` | Thermal QA excursion, AT RISK cell, NHTSA TREAD flag |
-| `--semantic-success` | `#1f8a65` | Certified clean batch, RUNNING_NOMINAL, sub-10ms RPC |
+```css
+:root {
+  --header-bg: #22201e;            /* Grounded matte espresso-charcoal top bar */
+  --header-text: #f7f6f2;
+  --header-pill-border: #45423d;
 
----
+  --canvas: #e8e5dd;               /* Warm architectural stone page background */
+  --card-bg: #ffffff;              /* Pure white centered focal stage card */
+  --card-subtle: #faf9f6;          /* Subtle inner tile / nested row surface */
 
-## 3. Typography Scale
+  --border-outer: #cfcbc0;         /* Crisp, clearly visible 1px outer card border */
+  --border-inner: #e2dfd7;         /* Defined 1px inner tile & row border */
 
-- **Sans Family (`--font-sans`)**: `'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif` (open-source editorial substitute for `CursorGothic`).
-- **Mono Family (`--font-mono`)**: `'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace` with `font-variant-numeric: tabular-nums`.
+  --card-shadow: 0 12px 32px rgba(28, 25, 23, 0.08), 0 2px 6px rgba(28, 25, 23, 0.04);
+  --tile-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
 
-| Token | Family | Size | Weight | Line Height | Tracking | Usage |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `display-lg` | Sans | `28px–34px` | `400` | `1.18` | `-0.68px` | Page & console hero headline (never bold) |
-| `display-sm` | Sans | `20px–22px` | `400` | `1.28` | `-0.22px` | Card group & report headlines |
-| `title-sm` | Sans | `15px–16px` | `600` | `1.40` | `0` | Card & section titles |
-| `body-sm` | Sans | `14px` | `400` | `1.55` | `0` | Analytical prose & descriptions |
-| `caption-upper` | Sans | `11px` | `600` | `1.40` | `0.88px` | Uppercase eyebrows & timeline stage pills |
-| `code` | Mono | `12.5px–13px` | `400` | `1.50` | `0` | MCP wire log, lot/ASN IDs, KPIs, CLI output |
-| `button` | Sans | `13.5px–14px` | `500` | `1.00` | `0` | Interactive buttons (`8px` radius) |
+  --ink: #1c1b18;                  /* Crisp primary headings & big KPI numbers */
+  --body: #57534e;                 /* Clean secondary text */
+  --muted: #78716c;                /* Subtler labels & inactive stepper steps */
+
+  --accent: #ea4c15;               /* Signal Vermilion-Orange — active step bar, fail badge, & primary CTA */
+  --accent-hover: #cf3f0e;
+
+  --status-pill-bg: #efede8;       /* Soft neutral status pill inside row cards */
+  --status-pill-text: #292524;
+
+  --success: #15803d;
+  --success-bg: #dcfce7;
+  --warning-bg: #fef3c7;
+  --warning-text: #92400e;
+  --danger-bg: #fee2e2;
+  --danger-text: #b91c1c;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+```
 
 ---
 
-## 4. Shape, Spacing & Component Rules
+## 3. Typography & Formatting Rules
 
-- **Border Radius Scale**:
-  - `4px` (`--r-xs`): Inline code tags
-  - `6px` (`--r-sm`): Compact trace rows
-  - `8px` (`--r-md`): All buttons & text inputs (`height: 38px–40px`)
-  - `12px` (`--r-lg`): Workspace containers, cards, IDE mockup frames
-  - `9999px` (`--r-pill`): Agent timeline stage pills & status badges
-- **Featured Dark Inversion (`--ink` `#26251e` Surface)**:
-  - Used *only* for two high-emphasis moments:
-    1. **Operator Confirmation Gate (`execute_containment_workflow` `confirm=False` preview)** — `#26251e` background, `#f7f7f4` text, single `#f54e00` primary CTA button.
-    2. **Live `@2ndbrainlabs-ai/synapse-cli` Terminal OutputPane** — `#26251e` background with `#f7f7f4` `JetBrains Mono` text.
-- **Strict Don'ts**:
-  - Zero emojis anywhere in UI chrome, tabs, buttons, or agent markdown.
-  - Zero `box-shadow` on cards (only subtle modal backdrop dimming when a dialog is open).
-  - Never bold (`700`) display headlines — keep display typography at `400`.
+- **Display & Headings:** `Inter` (weight 500/600), negative tracking `-0.02em`.
+- **KPI Figures:** `Inter` or `JetBrains Mono` (weight 600, tabular numerals, 28px).
+- **Technical IDs & Code:** `JetBrains Mono` (weight 400/500, font-size 11px–12px).
+- **Zero Raw Markdown:** The UI never renders raw Markdown syntax (`###`, `**`, `` ` ``, `>`). Structured cards are rendered directly from API JSON objects; free-form Copilot dialogs pass through a native sanitizing Markdown parser.
+- **Text Wrapping:** Avoid `word-break: break-all` anywhere in the application. Use `overflow-wrap: anywhere;` and `white-space: pre-wrap; word-break: break-word;` to guarantee technical terms like `active`, `localhost`, and `LOT-2026-884` never split mid-word.
+
+---
+
+## 4. Layout Architecture
+
+### 4.1 Sleek Fixed Top Bar (56px)
+- **Background:** `--header-bg: #22201e`
+- **Left:** Geometric orange SVG chevron/mark + bold `AutoPulse` title.
+- **Right Action Pills (border-radius: 999px):**
+  - `Ask Copilot` (opens slide-over Q&A and LLM config sheet).
+  - `MCP Inspector (N Tools)` (opens slide-over multi-tab inspector: Live Wire, Silos & Governance, Claude/Cursor MCP configs).
+  - `Reset Demo` (re-seeds SQLite backends and restores Step 1 baseline).
+
+### 4.2 Centered Stage Card (Max Width 860px)
+- **Container:** Pure white (`#ffffff`), `border-radius: 16px`, `border: 1px solid var(--border-outer)`, soft drop shadow.
+- **Connected Stepper Bar:** 4 interactive steps connected by 1px horizontal lines (`#d6d3ca`). Active step has text color `--accent: #ea4c15` with a 3px rounded orange underline. Completed steps show a green check `✓`.
+
+### 4.3 Slide-Over Drawers (Zero Initial Clutter)
+- **MCP Inspector Drawer:** Right slide-over panel holding:
+  1. *Live Wire (JSON-RPC 2.0):* Live stdio tool frames, latencies, server badges, and expandable JSON view.
+  2. *Registered Silos & Governance:* Both SQLite silos (`:8201`, `:8202`), tool inventory, least-privilege withheld endpoints table, and shop-floor twin.
+  3. *Claude / Cursor Configs:* Copyable stdio JSON configuration and Synapse Hosted snippets.
+- **Ask Copilot Drawer:** Free-form cross-system inquiry modal/drawer with proper HTML rendering, active tool call logs, and Cloud LLM key configuration.

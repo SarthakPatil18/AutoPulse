@@ -8,27 +8,27 @@
 
 ## High-DPI Visual Walkthrough
 
-### 01 Console Overview & Multi-Silo Baseline
+### 01 Console Overview & Step 1 Trace Lot Exposure
 ![AutoPulse Console Overview](docs/screenshots/01-console-overview.png)
-*Utilitarian bento layout displaying key operational metrics ($336.5k reserve, $840k prevented SLA penalty), registered silo topologies (Plant MES :8201 and Warranty QMS :8202), and live Synapse terminal output.*
+*Progressive-disclosure stage card matching the exact concept design with warm architectural stone canvas (`#e8e5dd`), matte charcoal top bar (`#22201e`), 4-step connected stepper, thermal QA excursion alert banner, 3 KPI cards (1,540 exposed units, 4,250 clean stock, $840k SLA risk), and 3 OEM shipment cards.*
 
 ---
 
-### 02 Cross-System Blast Radius Investigation (Question 1)
+### 02 Step 2 Approve Containment & 8D SCAR Draft
 ![Cross-System Blast Radius Investigation](docs/screenshots/02-cross-system-blast-radius.png)
-*Real-time cross-system join linking LOT-2026-884 genealogy across 3 outbound shipments (1,540 units) to dealer DTC C0045-7A warranty claims, NHTSA TREAD flags, and live shop-floor line risk on LINE-HYD-02.*
+*Step 2 Approve Containment decision card: Draft 8D SCAR preview with 3 financial comparison tiles ($336,500 reserve, $840,000 prevented penalty, $503,500 net protected savings), clean replacement stock allocation, and single-click approval CTA.*
 
 ---
 
-### 03 Confirmation Gate & 8D SCAR Containment Hold (Question 2)
+### 03 Step 3 Live Tool Discovery & Capability Gap
 ![Guarded Containment Confirmation Gate](docs/screenshots/03-confirmation-gate-and-hold.png)
-*Featured `#26251e` confirmation card enforcing human operator sign-off before committing a $336,500.00 containment hold reserve. Guarantees SHA-256 idempotency and blocks duplicate mutations.*
+*Step 3 Live Tool Discovery: Capability gap analysis identifying shop-floor risk on LINE-HYD-02, contrasting current 4-tool plant-mes MCP server against the new safe hot-swap route with embedded Synapse CLI terminal.*
 
 ---
 
-### 04 Live Synapse `--discover` & Zero-Downtime Hot-Swap (Steps 3 & 4)
+### 04 Step 4 Line Hot-Swap & Slide-Over MCP Inspector
 ![Live Synapse Build Discover and Hot Swap](docs/screenshots/04-live-synapse-discover-hot-swap.png)
-*Incremental route detection via `synapse build --local --auto --discover`. AutoPulse hot-loads the newly extracted `hot_swap_line_lot` tool (expanding the hub from 4 to 5 tools) and executes the swap with zero downtime.*
+*Step 4 Line Hot-Swap & Remediation with slide-over MCP Inspector Drawer: Showing nominal shop-floor cell telemetry (0.4% scrap), IATF-16949 audit fingerprint, and live stdio JSON-RPC 2.0 wire stream.*
 
 ---
 
