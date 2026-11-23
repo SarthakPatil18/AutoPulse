@@ -26,3 +26,4 @@ systems/plant-mes/hot_swap_routes.py
 systems/plant-mes/synapse_auto_server_*.py
 !systems/*/.synapse/
 !systems/*/.synapse/**
+systems/*/.synapse/discover/sess_*.jsonl
