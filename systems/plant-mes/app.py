@@ -454,4 +454,9 @@ def health_check() -> dict[str, Any]:
 def demo_reset_mes() -> dict[str, Any]:
     """Internal test/demo fixture reset (withheld from MCP tools)."""
     seed_mes_db(force_reset=True)
+    if not HOT_SWAP_MODULE_PATH.exists():
+        app.routes = [
+            r for r in app.routes
+            if getattr(r, "path", "") != "/api/lines/{line_id}/hot-swap-lot/{substitute_lot_id}"
+        ]
     return {"ok": True, "reset": "plant-mes"}

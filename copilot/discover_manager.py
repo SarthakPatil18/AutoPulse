@@ -152,39 +152,15 @@ async def reset_demo_environment(hub: MCPHub) -> dict[str, Any]:
     for extra in PLANT_MES_DIR.glob("synapse_auto_server_*.py"):
         extra.unlink()
 
-    # Re-run baseline Synapse scan so `.synapse/` cache matches the 8-endpoint baseline cleanly
-    synapse_cmd = resolve_synapse_cmd()
+    # Re-generate baseline Synapse server only if missing
     if not (PLANT_MES_DIR / "synapse_auto_server.py").exists():
+        synapse_cmd = resolve_synapse_cmd()
         subprocess.run(
             [
                 *synapse_cmd,
                 "build",
                 "--local",
                 "--auto",
-                "--discover",
-                "--endpoints",
-                BASELINE_MES_ENDPOINTS,
-                "--base-url",
-                hub.plant_mes_url,
-                "-y",
-            ],
-            cwd=str(PLANT_MES_DIR),
-            env={**os.environ, "SYNAPSE_TELEMETRY": "0", "SYNAPSE_LLM_PROVIDER": "ollama"},
-            capture_output=True,
-            text=True,
-            timeout=45,
-        )
-    else:
-        # Refresh surface cache without creating _2.py by temporarily moving synapse_auto_server.py
-        base_file = PLANT_MES_DIR / "synapse_auto_server.py"
-        base_file.unlink()
-        subprocess.run(
-            [
-                *synapse_cmd,
-                "build",
-                "--local",
-                "--auto",
-                "--discover",
                 "--endpoints",
                 BASELINE_MES_ENDPOINTS,
                 "--base-url",

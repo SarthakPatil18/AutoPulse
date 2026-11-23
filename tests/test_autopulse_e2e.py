@@ -176,6 +176,7 @@ async def test_4_cross_system_q2_confirmation_gate_and_idempotency(mcp_hub: MCPH
 
 @pytest.mark.asyncio
 async def test_5_live_synapse_discover_and_immediate_agent_use(mcp_hub: MCPHub):
+    await reset_demo_environment(mcp_hub)
     agent = AutoPulseAgent(hub=mcp_hub)
 
     gap_res = await agent.ask("Hot-swap LINE-HYD-02 onto clean lot right now.")
