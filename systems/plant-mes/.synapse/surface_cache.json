@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "repo_hash": "48e52b8e2570e95d4262555a885097c6119f5e712204cf385830b41c610a3625",
+  "language": "python",
+  "framework": "fastapi",
+  "package_import_root": "app",
+  "captured_functions": false,
+  "files": {
+    "undefined": {}
+  },
+  "lines_scanned": 457,
+  "updated_at": 1795411253916
+}

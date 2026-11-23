@@ -1,0 +1,3 @@
+{"type":"session_open","session_id":"sess_66e46843_mwsqn8ga_35dad2","mode":"auto","repo_hash":"6eb08f6281f7f4e973796e41b46b724194ae866ab8cd60e27389701d3150bce5","working_dir":"/home/user/autopulse/systems/warranty-qms","cli_version":"0.1.9","started_at":1795406451853,"deadline_at":1795407351853}
+{"type":"file_scanned","at":1795406451939,"_truncated":true,"note":"record exceeded 3072B before appending"}
+{"type":"session_done","endpoints_count":9,"functions_count":0,"at":1795406451945}

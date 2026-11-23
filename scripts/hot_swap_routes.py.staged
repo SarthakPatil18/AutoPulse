@@ -1,0 +1,117 @@
+"""
+Live Engineering Patch (Shipped during Demo Step 3 -> Discovered via `synapse build --discover`).
+
+Adds zero-downtime carousel lot hot-swap on active CNC caliper cells so contaminated lots
+can be ejected without triggering an OEM line-stop.
+"""
+from __future__ import annotations
+
+import os
+import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from fastapi import APIRouter, HTTPException
+
+router = APIRouter()
+BASE_DIR = Path(__file__).resolve().parent
+DB_PATH = Path(os.environ.get("PLANT_MES_DB", str(BASE_DIR / "plant_mes.db")))
+
+
+def _conn() -> sqlite3.Connection:
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+@router.post("/api/lines/{line_id}/hot-swap-lot/{substitute_lot_id}")
+def hot_swap_line_lot(line_id: str, substitute_lot_id: str) -> dict[str, Any]:
+    """Hot-swap a QA-certified clean substitute lot onto an active production line without stopping assembly."""
+    conn = _conn()
+    cur = conn.cursor()
+
+    line = cur.execute("SELECT * FROM production_lines WHERE line_id = ?", (line_id,)).fetchone()
+    if not line:
+        conn.close()
+        raise HTTPException(status_code=404, detail=f"Line {line_id} not found")
+
+    sub_lot = cur.execute("SELECT * FROM lots WHERE lot_id = ?", (substitute_lot_id,)).fetchone()
+    if not sub_lot:
+        conn.close()
+        raise HTTPException(status_code=404, detail=f"Substitute lot {substitute_lot_id} not found")
+
+    if sub_lot["qa_status"] != "QA_CERTIFIED_CLEAN":
+        conn.close()
+        raise HTTPException(
+            status_code=400,
+            detail=f"Lot {substitute_lot_id} is {sub_lot['qa_status']} — only QA_CERTIFIED_CLEAN lots can be mounted.",
+        )
+
+    if sub_lot["part_number"] != line["part_number"]:
+        conn.close()
+        raise HTTPException(
+            status_code=400,
+            detail=f"Part mismatch: line {line_id} runs {line['part_number']}, lot is {sub_lot['part_number']}",
+        )
+
+    previous_lot = line["active_lot_id"]
+    if previous_lot == substitute_lot_id:
+        conn.close()
+        return {
+            "system": "plant-mes",
+            "idempotent_noop": True,
+            "line_id": line_id,
+            "active_lot_id": substitute_lot_id,
+            "status": line["status"],
+            "message": f"{line_id} is already running certified lot {substitute_lot_id}.",
+        }
+
+    feeder_buffer = 200
+    if sub_lot["available_units"] < feeder_buffer:
+        conn.close()
+        raise HTTPException(status_code=409, detail="Insufficient clean feeder stock for hot-swap.")
+
+    now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    cur.execute(
+        """
+        UPDATE lots
+        SET available_units = available_units - ?
+        WHERE lot_id = ?
+        """,
+        (feeder_buffer, substitute_lot_id),
+    )
+    cur.execute(
+        """
+        UPDATE production_lines
+        SET active_lot_id = ?, status = 'RUNNING_NOMINAL', scrap_rate_pct = 0.4, last_changeover_utc = ?
+        WHERE line_id = ?
+        """,
+        (substitute_lot_id, now_utc, line_id),
+    )
+    cur.execute(
+        """
+        INSERT INTO line_swap_audit (line_id, previous_lot_id, new_lot_id, units_reserved, swapped_utc)
+        VALUES (?, ?, ?, ?, ?)
+        """,
+        (line_id, previous_lot, substitute_lot_id, feeder_buffer, now_utc),
+    )
+    updated_lot = dict(
+        cur.execute("SELECT * FROM lots WHERE lot_id = ?", (substitute_lot_id,)).fetchone()
+    )
+    conn.commit()
+    conn.close()
+
+    return {
+        "system": "plant-mes",
+        "swapped": True,
+        "zero_line_stop": True,
+        "line_id": line_id,
+        "ejected_contaminated_lot": previous_lot,
+        "mounted_clean_lot": substitute_lot_id,
+        "feeder_units_allocated": feeder_buffer,
+        "remaining_bin_units": updated_lot["available_units"],
+        "new_line_status": "RUNNING_NOMINAL",
+        "new_scrap_rate_pct": 0.4,
+        "swapped_utc": now_utc,
+    }

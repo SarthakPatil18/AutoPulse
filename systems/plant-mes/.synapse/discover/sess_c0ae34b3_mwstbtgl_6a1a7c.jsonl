@@ -1,0 +1,3 @@
+{"type":"session_open","session_id":"sess_c0ae34b3_mwstbtgl_6a1a7c","mode":"auto","repo_hash":"e0c1c6dfa69e44802eaddc0204000c87b39f42e2a35ce808ee973e1a59dfa61c","working_dir":"/Users/sarthak/Desktop/autopulse/systems/plant-mes","cli_version":"0.1.9","started_at":1795410958055,"deadline_at":1795411858055}
+{"type":"file_scanned","at":1795410958149,"_truncated":true,"note":"record exceeded 3072B before appending"}
+{"type":"session_done","endpoints_count":9,"functions_count":0,"at":1795410958153}

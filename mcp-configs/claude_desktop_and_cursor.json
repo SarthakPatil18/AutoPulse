@@ -1,0 +1,31 @@
+{
+  "mcpServers": {
+    "plant-mes": {
+      "command": "/Users/sarthak/Desktop/autopulse/.venv/bin/python",
+      "args": [
+        "/Users/sarthak/Desktop/autopulse/systems/plant-mes/synapse_auto_server.py"
+      ],
+      "env": {
+        "ENDPOINT_BASE_URL": "http://127.0.0.1:8201"
+      }
+    },
+    "warranty-qms": {
+      "command": "/Users/sarthak/Desktop/autopulse/.venv/bin/python",
+      "args": [
+        "/Users/sarthak/Desktop/autopulse/systems/warranty-qms/synapse_auto_server.py"
+      ],
+      "env": {
+        "ENDPOINT_BASE_URL": "http://127.0.0.1:8202"
+      }
+    },
+    "warranty-qms-containment": {
+      "command": "/Users/sarthak/Desktop/autopulse/.venv/bin/python",
+      "args": [
+        "/Users/sarthak/Desktop/autopulse/systems/warranty-qms/execute_containment_workflow_server.py"
+      ],
+      "env": {
+        "WARRANTY_QMS_DB": "/Users/sarthak/Desktop/autopulse/systems/warranty-qms/warranty_qms.db"
+      }
+    }
+  }
+}

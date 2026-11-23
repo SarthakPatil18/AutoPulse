@@ -1,0 +1,3 @@
+{"type":"session_open","session_id":"sess_423a20d8_mwsqyfqj_693cc1","mode":"auto","repo_hash":"ee8e72d52b40b7b7cee9bf060e120ffa93cf557c763701152294d285090dff2a","working_dir":"/home/user/autopulse/systems/plant-mes","cli_version":"0.1.9","started_at":1795406974508,"deadline_at":1795407874508}
+{"type":"file_scanned","at":1795406974583,"_truncated":true,"note":"record exceeded 3072B before appending"}
+{"type":"session_done","endpoints_count":9,"functions_count":0,"at":1795406974586}
