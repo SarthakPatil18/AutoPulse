@@ -1,50 +1,49 @@
-# AutoPulse UI Design Specification (Progressive-Disclosure Architecture)
+# AutoPulse UI Design Specification (Enterprise Bento SaaS System)
 
-## 1. Visual Design Philosophy & Aesthetics
+## 1. Visual Design Architecture (Match `autopulse_dashboard_v2.png`)
 
-AutoPulse replaces crowded multi-column dashboards with a focused, **progressive-disclosure decision stage**. Instead of overwhelming an engineering manager or plant director with simultaneous sidebars, terminals, raw markdown, and scrolling tables, the interface presents **one focal decision card at a time**, guiding the user through the 4 critical phases of cross-system incident remediation:
-
-1. **Trace Lot Exposure** (Cross-System Triage: `plant-mes` × `warranty-qms`)
-2. **Approve Containment** (Synapse Custom Composed Workflow + Human Gate)
-3. **Live Tool Discovery** (Capability Gap → `synapse build --discover`)
-4. **Line Hot-Swap** (Zero-Downtime Remediation + Executive Audit Brief)
+AutoPulse features an **enterprise full-viewport Bento dashboard** designed for Tier-1 automotive plant managers and quality executives. It marries a high-density, grounded dark navigation rail with a warm architectural stone Bento canvas, inline SVG sparklines, cubic-bezier lot-genealogy connection curves, and a progressive **Guided Copilot Action** controller.
 
 ---
 
-## 2. Color & Surface Tokens
+## 2. Exact Design Tokens
 
 ```css
 :root {
-  --header-bg: #22201e;            /* Grounded matte espresso-charcoal top bar */
-  --header-text: #f7f6f2;
-  --header-pill-border: #45423d;
+  /* Left Navigation Rail */
+  --sidebar-bg: #181816;
+  --sidebar-active: #2b2a27;
+  --sidebar-text: #a8a29e;
+  --sidebar-text-active: #fafaf9;
+  --sidebar-status-bg: rgba(16, 185, 129, 0.10);
+  --sidebar-status-border: rgba(16, 185, 129, 0.40);
+  --sidebar-status-text: #6ee7b7;
 
-  --canvas: #e8e5dd;               /* Warm architectural stone page background */
-  --card-bg: #ffffff;              /* Pure white centered focal stage card */
-  --card-subtle: #faf9f6;          /* Subtle inner tile / nested row surface */
+  /* Bento Workspace Canvas & Cards */
+  --canvas-bg: #f2f0ea;
+  --card-bg: #ffffff;
+  --card-subtle: #f8f7f3;
+  --node-alert-bg: #f5ede6;
+  --border-card: #dbd8ce;
+  --border-inner: #e7e5dc;
+  --shadow-card: 0 2px 6px rgba(24, 24, 22, 0.04), 0 1px 2px rgba(24, 24, 22, 0.03);
 
-  --border-outer: #cfcbc0;         /* Crisp, clearly visible 1px outer card border */
-  --border-inner: #e2dfd7;         /* Defined 1px inner tile & row border */
+  /* Typography */
+  --ink: #181816;
+  --body: #57534e;
+  --muted: #78716c;
 
-  --card-shadow: 0 12px 32px rgba(28, 25, 23, 0.08), 0 2px 6px rgba(28, 25, 23, 0.04);
-  --tile-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
-
-  --ink: #1c1b18;                  /* Crisp primary headings & big KPI numbers */
-  --body: #57534e;                 /* Clean secondary text */
-  --muted: #78716c;                /* Subtler labels & inactive stepper steps */
-
-  --accent: #ea4c15;               /* Signal Vermilion-Orange — active step bar, fail badge, & primary CTA */
-  --accent-hover: #cf3f0e;
-
-  --status-pill-bg: #efede8;       /* Soft neutral status pill inside row cards */
-  --status-pill-text: #292524;
-
-  --success: #15803d;
-  --success-bg: #dcfce7;
-  --warning-bg: #fef3c7;
-  --warning-text: #92400e;
-  --danger-bg: #fee2e2;
-  --danger-text: #b91c1c;
+  /* Action & Semantic Accents */
+  --accent: #ea4c15;
+  --accent-hover: #d04110;
+  --emerald: #15803d;
+  --emerald-soft: #dcfce7;
+  --crimson: #b91c1c;
+  --crimson-soft: #fee2e2;
+  --amber: #b45309;
+  --amber-soft: #fef3c7;
+  --blue: #1d4ed8;
+  --blue-soft: #dbeafe;
 
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -53,33 +52,30 @@ AutoPulse replaces crowded multi-column dashboards with a focused, **progressive
 
 ---
 
-## 3. Typography & Formatting Rules
+## 3. Layout Breakdown
 
-- **Display & Headings:** `Inter` (weight 500/600), negative tracking `-0.02em`.
-- **KPI Figures:** `Inter` or `JetBrains Mono` (weight 600, tabular numerals, 28px).
-- **Technical IDs & Code:** `JetBrains Mono` (weight 400/500, font-size 11px–12px).
-- **Zero Raw Markdown:** The UI never renders raw Markdown syntax (`###`, `**`, `` ` ``, `>`). Structured cards are rendered directly from API JSON objects; free-form Copilot dialogs pass through a native sanitizing Markdown parser.
-- **Text Wrapping:** Avoid `word-break: break-all` anywhere in the application. Use `overflow-wrap: anywhere;` and `white-space: pre-wrap; word-break: break-word;` to guarantee technical terms like `active`, `localhost`, and `LOT-2026-884` never split mid-word.
+### 3.1 Left Matte Charcoal Sidebar (228px)
+- **Background:** `--sidebar-bg: #181816`
+- **Brand Header:** Orange rounded-square icon (`#ea4c15`) with pulse-wave glyph + `AutoPulse` (weight 600, 17px, `#fafaf9`).
+- **5 Navigation Views:**
+  1. `Incident Overview` (Flagship Bento Dashboard)
+  2. `Lot Genealogy` (Deep-dive interactive lot trace & clean stock)
+  3. `Containment Gate` (8D SCAR simulation & SLA ledger)
+  4. `Synapse Discovery` (Live `--discover` Before/After studio & terminal)
+  5. `MCP Wire Inspector` (Live JSON-RPC 2.0 frames & Least-Privilege governance)
+- **Live Status Pill:** `border: 1px solid rgba(16, 185, 129, 0.40); background: rgba(16, 185, 129, 0.10);` with `✓ 2 Silos · 9 MCP Tools` (dynamically updates to `10 MCP Tools` once `--discover` executes).
 
----
+### 3.2 Flagship Incident Overview (3-Row Bento Grid)
+- **Top Row (4 KPI Cards):**
+  - Exposed Units: `1,540 · 3 ASNs` + Amber Area Sparkline + `3 ASNs` pill
+  - Clean Stock: `4,250 · 2.76x Ready` + Emerald Area Sparkline + `Ready` pill
+  - SLA Penalty Risk: `$840,000 · $105k/hr` + Crimson Sparkline + `$105k/hr` pill (transitions to `$0 At Risk · Protected` post-containment)
+  - Active Line Scrap: `4.8% · LINE-HYD-02` + Violet/Red Spike Sparkline + `LINE-HYD-02` pill (transitions to `0.4% · Nominal` post-hot-swap)
+- **Middle Row (60% / 40% Split):**
+  - **Left (Cross-System Blast Radius):** Source Node `Batch LOT-2026-884 (215.4°C Fail)` connected via smooth SVG cubic-bezier curves to 3 live OEM customer cards (`Great Lakes EV`, `Deccan Mobility`, `Bavaria AG`) with real-time claims and SLA penalties.
+  - **Right (Guided Copilot Action):** Single progressive 4-step controller (`Step 1 of 4` through `Step 4 of 4`) with prominent `#ea4c15` primary CTA and interactive natural language prompt input.
+- **Bottom Row (3 Live CNC Shop-Floor Line Cards):**
+  - Real telemetry from `twin.lines`: `LINE-HYD-01` (Nominal), `LINE-HYD-02` (Excursion 4.8% scrap -> 0.4% nominal), `LINE-PUN-01` (Nominal) with smooth SVG area charts.
 
-## 4. Layout Architecture
-
-### 4.1 Sleek Fixed Top Bar (56px)
-- **Background:** `--header-bg: #22201e`
-- **Left:** Geometric orange SVG chevron/mark + bold `AutoPulse` title.
-- **Right Action Pills (border-radius: 999px):**
-  - `Ask Copilot` (opens slide-over Q&A and LLM config sheet).
-  - `MCP Inspector (N Tools)` (opens slide-over multi-tab inspector: Live Wire, Silos & Governance, Claude/Cursor MCP configs).
-  - `Reset Demo` (re-seeds SQLite backends and restores Step 1 baseline).
-
-### 4.2 Centered Stage Card (Max Width 860px)
-- **Container:** Pure white (`#ffffff`), `border-radius: 16px`, `border: 1px solid var(--border-outer)`, soft drop shadow.
-- **Connected Stepper Bar:** 4 interactive steps connected by 1px horizontal lines (`#d6d3ca`). Active step has text color `--accent: #ea4c15` with a 3px rounded orange underline. Completed steps show a green check `✓`.
-
-### 4.3 Slide-Over Drawers (Zero Initial Clutter)
-- **MCP Inspector Drawer:** Right slide-over panel holding:
-  1. *Live Wire (JSON-RPC 2.0):* Live stdio tool frames, latencies, server badges, and expandable JSON view.
-  2. *Registered Silos & Governance:* Both SQLite silos (`:8201`, `:8202`), tool inventory, least-privilege withheld endpoints table, and shop-floor twin.
-  3. *Claude / Cursor Configs:* Copyable stdio JSON configuration and Synapse Hosted snippets.
-- **Ask Copilot Drawer:** Free-form cross-system inquiry modal/drawer with proper HTML rendering, active tool call logs, and Cloud LLM key configuration.
+### 3.3 Zero Raw Markdown Rule
+Raw symbols (`###`, `**`, `` ` ``, `>`) are strictly forbidden across all views. Guided actions render native HTML cards; free-form Copilot dialogs pass through a native sanitizing parser.

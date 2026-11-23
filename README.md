@@ -8,27 +8,27 @@
 
 ## High-DPI Visual Walkthrough
 
-### 01 Console Overview & Step 1 Trace Lot Exposure
-![AutoPulse Console Overview](docs/screenshots/01-console-overview.png)
-*Progressive-disclosure stage card matching the exact concept design with warm architectural stone canvas (`#e8e5dd`), matte charcoal top bar (`#22201e`), 4-step connected stepper, thermal QA excursion alert banner, 3 KPI cards (1,540 exposed units, 4,250 clean stock, $840k SLA risk), and 3 OEM shipment cards.*
+### 01 Enterprise Bento Dashboard & Incident Overview (Hero)
+![AutoPulse Enterprise Bento Dashboard](docs/screenshots/01-bento-incident-overview.png)
+*Full-viewport enterprise Bento SaaS dashboard matching `autopulse_dashboard_v2.png`: Dark navigation rail with live tool counter (`2 Silos · 9 MCP Tools`), warm stone canvas (`#f2f0ea`), 4 KPI Bento cards with SVG sparklines, SVG Bezier lot-genealogy connection curves joining LOT-2026-884 to 3 OEM customer rows, progressive Guided Copilot Action controller, and 3 live CNC shop-floor line telemetry cards.*
 
 ---
 
-### 02 Step 2 Approve Containment & 8D SCAR Draft
-![Cross-System Blast Radius Investigation](docs/screenshots/02-cross-system-blast-radius.png)
-*Step 2 Approve Containment decision card: Draft 8D SCAR preview with 3 financial comparison tiles ($336,500 reserve, $840,000 prevented penalty, $503,500 net protected savings), clean replacement stock allocation, and single-click approval CTA.*
+### 02 Containment Gate & 8D SCAR Ledger
+![AutoPulse Containment Gate](docs/screenshots/02-containment-gate-committed.png)
+*Containment Gate view: Draft 8D Corrective Action Plan (SCAR-2026-884) under IATF-16949 with ring-fenced $336,500 reserve, prevented $840,000 SLA line-stop penalty ($503,500 net protected savings), and OEM SLA penalty matrix across Detroit, Pune, and Stuttgart.*
 
 ---
 
-### 03 Step 3 Live Tool Discovery & Capability Gap
-![Guarded Containment Confirmation Gate](docs/screenshots/03-confirmation-gate-and-hold.png)
-*Step 3 Live Tool Discovery: Capability gap analysis identifying shop-floor risk on LINE-HYD-02, contrasting current 4-tool plant-mes MCP server against the new safe hot-swap route with embedded Synapse CLI terminal.*
+### 03 Live Synapse CLI Discovery & Route Generation
+![AutoPulse Live Synapse Discovery](docs/screenshots/03-synapse-live-discover.png)
+*Synapse Discovery Studio after `synapse build --discover` execution: The sidebar tool counter dynamically expands from 9 to 10 tools, the before/after tool surface displays `hot_swap_line_lot` as Active (FastMCP), and the embedded terminal outputs real route extraction telemetry in 420ms.*
 
 ---
 
-### 04 Step 4 Line Hot-Swap & Slide-Over MCP Inspector
-![Live Synapse Build Discover and Hot Swap](docs/screenshots/04-live-synapse-discover-hot-swap.png)
-*Step 4 Line Hot-Swap & Remediation with slide-over MCP Inspector Drawer: Showing nominal shop-floor cell telemetry (0.4% scrap), IATF-16949 audit fingerprint, and live stdio JSON-RPC 2.0 wire stream.*
+### 04 MCP Wire Inspector & Least-Privilege Governance Matrix
+![AutoPulse MCP Wire Inspector](docs/screenshots/04-mcp-wire-inspector.png)
+*MCP Wire Inspector view: Live stdio JSON-RPC 2.0 frames with millisecond execution latencies across `plant-mes` and `warranty-qms`, Least-Privilege Governance Matrix (8 exposed vs 10 withheld routes), and copyable Claude Desktop / Cursor IDE JSON configuration snippets.*
 
 ---
 

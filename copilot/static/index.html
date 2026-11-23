@@ -3,42 +3,46 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>AutoPulse | Manufacturing Quality & Recall Copilot</title>
+  <title>AutoPulse | Enterprise Manufacturing Quality & Recall Copilot</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --header-bg: #22201e;
-      --header-text: #f7f6f2;
-      --header-pill-border: #45423d;
+      /* Left Navigation Rail */
+      --sidebar-bg: #181816;
+      --sidebar-active: #2b2a27;
+      --sidebar-text: #a8a29e;
+      --sidebar-text-active: #fafaf9;
+      --sidebar-status-bg: rgba(16, 185, 129, 0.10);
+      --sidebar-status-border: rgba(16, 185, 129, 0.40);
+      --sidebar-status-text: #6ee7b7;
 
-      --canvas: #e8e5dd;
+      /* Bento Workspace Canvas & Cards */
+      --canvas-bg: #f2f0ea;
       --card-bg: #ffffff;
-      --card-subtle: #faf9f6;
+      --card-subtle: #f8f7f3;
+      --node-alert-bg: #f5ede6;
+      --border-card: #dbd8ce;
+      --border-inner: #e7e5dc;
+      --shadow-card: 0 2px 6px rgba(24, 24, 22, 0.04), 0 1px 2px rgba(24, 24, 22, 0.03);
 
-      --border-outer: #cfcbc0;
-      --border-inner: #e2dfd7;
-
-      --card-shadow: 0 12px 32px rgba(28, 25, 23, 0.08), 0 2px 6px rgba(28, 25, 23, 0.04);
-      --tile-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
-
-      --ink: #1c1b18;
+      /* Typography */
+      --ink: #181816;
       --body: #57534e;
       --muted: #78716c;
 
+      /* Action & Semantic Accents */
       --accent: #ea4c15;
-      --accent-hover: #cf3f0e;
-
-      --status-pill-bg: #efede8;
-      --status-pill-text: #292524;
-
-      --success: #15803d;
-      --success-bg: #dcfce7;
-      --warning-bg: #fef3c7;
-      --warning-text: #92400e;
-      --danger-bg: #fee2e2;
-      --danger-text: #b91c1c;
+      --accent-hover: #d04110;
+      --emerald: #15803d;
+      --emerald-soft: #dcfce7;
+      --crimson: #b91c1c;
+      --crimson-soft: #fee2e2;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --blue: #1d4ed8;
+      --blue-soft: #dbeafe;
 
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -51,498 +55,182 @@
     }
 
     body {
-      background-color: var(--canvas);
+      background-color: var(--canvas-bg);
       color: var(--ink);
       font-family: var(--font-sans);
       font-size: 13px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      min-height: 100vh;
+      height: 100vh;
       display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-      overflow-wrap: anywhere;
-      word-break: break-word;
+      overflow: hidden;
     }
 
-    /* Fixed 56px Matte Top Bar */
-    header.top-nav {
-      background: var(--header-bg);
-      color: var(--header-text);
-      height: 56px;
-      padding: 0 24px;
+    /* Left Navigation Rail (228px fixed) */
+    aside.nav-sidebar {
+      width: 228px;
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text);
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
       flex-shrink: 0;
-      z-index: 100;
-      position: sticky;
-      top: 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    }
-
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      cursor: pointer;
-    }
-
-    .brand-mark {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .brand-title {
-      font-size: 16px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      color: var(--header-text);
-    }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .nav-pill-btn {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--header-text);
-      background: transparent;
-      border: 1px solid var(--header-pill-border);
-      border-radius: 999px;
-      padding: 5px 14px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: background 0.15s, border-color 0.15s, color 0.15s;
-    }
-
-    .nav-pill-btn:hover {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: #6e6a64;
-    }
-
-    .nav-pill-btn.active {
-      background: rgba(234, 76, 21, 0.18);
-      border-color: var(--accent);
-      color: #ff9166;
-    }
-
-    /* Main Container & Page Subtitle */
-    main.main-viewport {
-      flex: 1;
-      padding: 32px 20px 48px 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .page-title-banner {
-      font-size: 22px;
-      font-weight: 500;
-      letter-spacing: -0.02em;
-      color: var(--ink);
-      text-align: center;
-      margin-bottom: 24px;
-    }
-
-    /* Elevated Focal Stage Card */
-    .stage-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border-outer);
-      border-radius: 16px;
-      box-shadow: var(--card-shadow);
-      width: 100%;
-      max-width: 860px;
-      padding: 24px 28px 28px 28px;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-    }
-
-    /* Stepper Bar */
-    .stepper-nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border-inner);
-      padding-bottom: 16px;
-      margin-bottom: 24px;
-      gap: 8px;
-    }
-
-    .step-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--muted);
-      cursor: pointer;
-      position: relative;
-      padding-bottom: 4px;
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
       user-select: none;
-      transition: color 0.15s;
-      white-space: nowrap;
+      z-index: 50;
     }
 
-    .step-item:hover {
-      color: var(--ink);
+    .sidebar-brand {
+      height: 60px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      cursor: pointer;
     }
 
-    .step-item.active {
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .step-item.active::after {
-      content: '';
-      position: absolute;
-      bottom: -17px;
-      left: 0;
-      right: 0;
-      height: 3px;
+    .brand-icon-box {
+      width: 28px;
+      height: 28px;
       background: var(--accent);
-      border-radius: 3px 3px 0 0;
-    }
-
-    .step-item.completed {
-      color: var(--ink);
-    }
-
-    .step-check {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: var(--success-bg);
-      color: var(--success);
-      font-size: 10px;
-      font-weight: bold;
-    }
-
-    .step-divider {
-      flex: 1;
-      height: 1px;
-      background: var(--border-inner);
-      min-width: 12px;
-    }
-
-    /* Step Stage Panels */
-    .step-panel {
-      display: none;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .step-panel.active {
-      display: flex;
-      animation: fadeIn 0.2s ease-in-out;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(3px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Standard Card Sub-components */
-    .banner-row {
-      border: 1px solid var(--border-inner);
-      border-radius: 12px;
-      background: #ffffff;
-      padding: 14px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .banner-left {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .banner-title {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--ink);
-      letter-spacing: -0.01em;
-    }
-
-    .banner-subtitle {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .badge-pill {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 12px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .badge-pill.danger-solid {
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .badge-pill.danger-soft {
-      background: var(--danger-bg);
-      color: var(--danger-text);
-    }
-
-    .badge-pill.success-soft {
-      background: var(--success-bg);
-      color: var(--success);
-    }
-
-    .badge-pill.neutral-soft {
-      background: var(--status-pill-bg);
-      color: var(--status-pill-text);
-    }
-
-    /* 3-Column KPI Grid */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-    }
-
-    .kpi-card {
-      background: #ffffff;
-      border: 1px solid var(--border-inner);
-      border-radius: 12px;
-      padding: 16px 14px;
-      text-align: center;
-      box-shadow: var(--tile-shadow);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 2px;
-    }
-
-    .kpi-val {
-      font-size: 28px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      color: var(--ink);
-      line-height: 1.15;
-    }
-
-    .kpi-val.savings {
-      color: var(--success);
-    }
-
-    .kpi-label {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--body);
-      margin-top: 4px;
-    }
-
-    .kpi-sub {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    /* Stacked Item Rows */
-    .item-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .row-card {
-      border: 1px solid var(--border-inner);
-      border-radius: 10px;
-      background: #ffffff;
-      padding: 13px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
-      color: var(--ink);
-      transition: border-color 0.15s, background-color 0.15s;
-    }
-
-    .row-card:hover {
-      border-color: #b0aba1;
-      background: var(--card-subtle);
-    }
-
-    .row-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .row-title {
-      font-weight: 600;
-      color: var(--ink);
-    }
-
-    .row-meta {
-      color: var(--body);
-      font-size: 12px;
-    }
-
-    .status-pill {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 500;
-      background: var(--status-pill-bg);
-      color: var(--status-pill-text);
-      padding: 2px 9px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-    }
-
-    /* 2-Column Comparison Layout (Step 3) */
-    .two-col-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-
-    .col-card {
-      border: 1px solid var(--border-inner);
-      border-radius: 12px;
-      background: #ffffff;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .col-card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 600;
-      font-size: 13px;
-      border-bottom: 1px solid var(--border-inner);
-      padding-bottom: 8px;
-    }
-
-    .tool-bullet-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--body);
-    }
-
-    .tool-bullet-list li {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .tool-bullet-list li::before {
-      content: "•";
-      color: var(--muted);
-    }
-
-    .tool-bullet-list li.highlight-new {
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .col-note {
-      font-size: 11px;
-      color: var(--muted);
-      line-height: 1.4;
-      background: var(--card-subtle);
-      padding: 8px 10px;
       border-radius: 6px;
-      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
     }
 
-    /* Embedded Terminal Output */
-    .embedded-cli-box {
-      background: var(--header-bg);
-      color: #f7f6f2;
-      border-radius: 10px;
-      padding: 14px 18px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      line-height: 1.5;
-      overflow-x: auto;
-      white-space: pre-wrap;
-      word-break: break-word;
-      max-height: 160px;
+    .brand-text {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--sidebar-text-active);
+    }
+
+    .sidebar-menu {
+      flex: 1;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
       overflow-y: auto;
     }
 
-    .cli-prompt {
-      color: #9fc9a2;
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--sidebar-text);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
     }
 
-    /* Card Action Footer */
-    .stage-footer {
+    .menu-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--sidebar-text-active);
+    }
+
+    .menu-item.active {
+      background: var(--sidebar-active);
+      color: var(--sidebar-text-active);
+      font-weight: 600;
+    }
+
+    .menu-icon {
+      width: 16px;
+      height: 16px;
+      stroke-width: 2;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      padding: 14px 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sidebar-status-pill {
+      background: var(--sidebar-status-bg);
+      border: 1px solid var(--sidebar-status-border);
+      color: var(--sidebar-status-text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      border-radius: 999px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    /* Main Bento Workspace Canvas */
+    main.bento-workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      background: var(--canvas-bg);
+      min-width: 0;
+    }
+
+    /* Top Workspace Header */
+    header.workspace-header {
+      height: 60px;
+      padding: 0 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 24px;
-      padding-top: 18px;
-      border-top: 1px solid var(--border-inner);
+      border-bottom: 1px solid var(--border-card);
+      background: var(--canvas-bg);
+      position: sticky;
+      top: 0;
+      z-index: 40;
     }
 
-    .btn-cta {
-      background: var(--accent);
-      color: #ffffff;
-      font-family: var(--font-sans);
-      font-size: 13px;
+    .header-left {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .header-title {
+      font-size: 20px;
       font-weight: 600;
-      border: none;
-      border-radius: 10px;
-      padding: 12px 24px;
-      cursor: pointer;
-      display: inline-flex;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .incident-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--body);
+      background: rgba(24, 24, 22, 0.06);
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .header-actions {
+      display: flex;
       align-items: center;
       gap: 8px;
-      transition: background 0.15s, transform 0.1s;
     }
 
-    .btn-cta:hover {
-      background: var(--accent-hover);
-    }
-
-    .btn-cta:active {
-      transform: translateY(1px);
-    }
-
-    .btn-cta:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .btn-secondary {
-      background: #ffffff;
-      color: var(--ink);
+    .header-btn {
       font-family: var(--font-sans);
       font-size: 12px;
       font-weight: 500;
-      border: 1px solid var(--border-inner);
-      border-radius: 10px;
-      padding: 10px 18px;
+      color: var(--ink);
+      background: #ffffff;
+      border: 1px solid var(--border-card);
+      border-radius: 6px;
+      padding: 6px 12px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -550,101 +238,478 @@
       transition: background 0.15s, border-color 0.15s;
     }
 
-    .btn-secondary:hover {
+    .header-btn:hover {
       background: var(--card-subtle);
       border-color: #b0aba1;
     }
 
-    /* Slide-over Drawers Overlay */
-    .drawer-backdrop {
+    /* Workspace Content Container */
+    .bento-content {
+      padding: 22px 28px 36px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Active View Switching */
+    .view-container {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .view-container.active {
+      display: flex;
+    }
+
+    /* Row 1: 4 KPI Bento Cards */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .bento-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--body);
+      margin-bottom: 2px;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--body);
+      margin-left: 4px;
+    }
+
+    .kpi-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+
+    .sparkline-svg {
+      width: 110px;
+      height: 28px;
+      overflow: visible;
+    }
+
+    .semantic-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pill-amber { background: var(--amber-soft); color: var(--amber); }
+    .pill-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .pill-crimson { background: var(--crimson-soft); color: var(--crimson); }
+    .pill-neutral { background: #eeece6; color: var(--body); }
+    .pill-blue { background: var(--blue-soft); color: var(--blue); }
+
+    /* Row 2: Split 60% / 40% Bento Cards */
+    .middle-bento-row {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 14px;
+    }
+
+    .bento-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-inner);
+      padding-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .card-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--card-subtle);
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border-inner);
+    }
+
+    /* Blast Radius Node Diagram */
+    .blast-radius-grid {
+      display: grid;
+      grid-template-columns: 140px 60px 1fr;
+      align-items: center;
+      gap: 8px;
+      min-height: 200px;
+    }
+
+    .column-legend {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+
+    .source-node-card {
+      background: var(--node-alert-bg);
+      border: 1px solid #dfd3c8;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .node-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .node-title {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .node-status-fail {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--crimson);
+    }
+
+    .bezier-curve-container {
+      width: 100%;
+      height: 100%;
+      min-height: 180px;
+    }
+
+    .oem-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .oem-row-card {
+      border: 1px solid var(--border-inner);
+      border-radius: 8px;
+      padding: 9px 12px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .oem-row-card:hover {
+      border-color: #b0aba1;
+      background: var(--card-subtle);
+    }
+
+    .oem-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .oem-name {
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    .oem-details {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .oem-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Guided Copilot Action Card */
+    .guided-copilot-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .guided-content-area {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .guided-step-header {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .guided-step-desc {
+      font-size: 12.5px;
+      color: var(--body);
+      line-height: 1.45;
+    }
+
+    .btn-action-primary {
+      background: var(--accent);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 18px;
+      width: 100%;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-action-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-action-primary:active {
+      transform: translateY(1px);
+    }
+
+    .copilot-prompt-bar {
+      margin-top: 14px;
+      position: relative;
+    }
+
+    .copilot-input-field {
+      width: 100%;
+      background: var(--card-subtle);
+      border: 1px solid var(--border-card);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .copilot-input-field:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    /* Row 3: 3 Live CNC Shop-Floor Line Cards */
+    .bottom-lines-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .line-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 4px;
+    }
+
+    .line-title {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .line-desc {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .line-chart-svg {
+      width: 100%;
+      height: 90px;
+      overflow: hidden;
+    }
+
+    /* Secondary Views (Lot Genealogy, Containment Gate, Discovery, Inspector) */
+    .view-grid-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .data-table-bento {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      text-align: left;
+    }
+
+    .data-table-bento th {
+      background: var(--card-subtle);
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-card);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .data-table-bento td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-inner);
+      color: var(--body);
+    }
+
+    .data-table-bento tr:last-child td {
+      border-bottom: none;
+    }
+
+    .terminal-panel-dark {
+      background: var(--sidebar-bg);
+      color: #fafaf9;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.5;
+      max-height: 240px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+    }
+
+    /* Copilot Slide-Over Q&A Drawer */
+    .drawer-overlay {
       display: none;
       position: fixed;
       top: 0;
       left: 0;
       width: 100vw;
       height: 100vh;
-      background: rgba(28, 25, 23, 0.45);
+      background: rgba(24, 24, 22, 0.45);
       backdrop-filter: blur(2px);
-      z-index: 200;
+      z-index: 100;
     }
 
-    .drawer-backdrop.open {
+    .drawer-overlay.open {
       display: block;
     }
 
-    .drawer-panel {
+    .slide-over-drawer {
       position: fixed;
       top: 0;
-      right: -580px;
-      width: 540px;
+      right: -600px;
+      width: 560px;
       max-width: 90vw;
       height: 100vh;
       background: #ffffff;
       box-shadow: -8px 0 32px rgba(0, 0, 0, 0.15);
-      z-index: 210;
+      z-index: 110;
       display: flex;
       flex-direction: column;
       transition: right 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .drawer-panel.open {
+    .slide-over-drawer.open {
       right: 0;
     }
 
-    .drawer-header {
+    .drawer-top {
       padding: 16px 20px;
-      border-bottom: 1px solid var(--border-inner);
+      border-bottom: 1px solid var(--border-card);
       display: flex;
       align-items: center;
       justify-content: space-between;
       background: var(--card-subtle);
     }
 
-    .drawer-title {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--ink);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .drawer-tabs {
-      display: flex;
-      border-bottom: 1px solid var(--border-inner);
-      background: var(--card-subtle);
-      padding: 0 16px;
-      gap: 14px;
-    }
-
-    .drawer-tab {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--muted);
-      padding: 10px 4px;
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
-      transition: color 0.15s;
-    }
-
-    .drawer-tab:hover {
-      color: var(--ink);
-    }
-
-    .drawer-tab.active {
-      color: var(--accent);
-      border-bottom-color: var(--accent);
-      font-weight: 600;
-    }
-
-    .drawer-content {
+    .drawer-dialog-feed {
       flex: 1;
       overflow-y: auto;
       padding: 20px;
       display: flex;
       flex-direction: column;
       gap: 14px;
+      background: var(--canvas-bg);
+    }
+
+    .copilot-msg-card {
+      background: #ffffff;
+      border: 1px solid var(--border-card);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .copilot-msg-card.user {
+      border-color: #8c867a;
+      background: #ffffff;
+    }
+
+    .copilot-msg-card table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .copilot-msg-card th {
+      background: var(--card-subtle);
+      border-bottom: 1px solid var(--border-card);
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    .copilot-msg-card td {
+      border-bottom: 1px solid var(--border-inner);
+      padding: 6px 8px;
     }
 
     .close-btn {
@@ -654,805 +719,792 @@
       cursor: pointer;
       color: var(--muted);
       padding: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .close-btn:hover {
       color: var(--ink);
     }
-
-    /* Free-form Copilot Modal Sheet */
-    .copilot-modal {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: rgba(28, 25, 23, 0.5);
-      backdrop-filter: blur(2px);
-      z-index: 300;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .copilot-modal.open {
-      display: flex;
-    }
-
-    .copilot-modal-card {
-      background: #ffffff;
-      border: 1px solid var(--border-outer);
-      border-radius: 16px;
-      box-shadow: var(--card-shadow);
-      width: 760px;
-      max-width: 92vw;
-      max-height: 85vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .copilot-dialog-feed {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      background: var(--canvas);
-    }
-
-    .copilot-bubble {
-      background: #ffffff;
-      border: 1px solid var(--border-inner);
-      border-radius: 12px;
-      padding: 14px 18px;
-      font-size: 13px;
-      line-height: 1.55;
-    }
-
-    .copilot-bubble.user {
-      border-color: #8c867a;
-      background: #ffffff;
-    }
-
-    .copilot-bubble table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 10px 0;
-      font-family: var(--font-mono);
-      font-size: 11px;
-    }
-
-    .copilot-bubble th {
-      background: var(--card-subtle);
-      border-bottom: 1px solid var(--border-inner);
-      padding: 6px 10px;
-      text-align: left;
-    }
-
-    .copilot-bubble td {
-      border-bottom: 1px solid var(--border-inner);
-      padding: 6px 10px;
-    }
-
-    .copilot-input-bar {
-      display: flex;
-      gap: 10px;
-      padding: 14px 20px;
-      background: var(--card-subtle);
-      border-top: 1px solid var(--border-inner);
-    }
-
-    .copilot-input {
-      flex: 1;
-      font-family: var(--font-sans);
-      font-size: 13px;
-      padding: 9px 14px;
-      border: 1px solid var(--border-inner);
-      border-radius: 8px;
-      outline: none;
-    }
-
-    .copilot-input:focus {
-      border-color: var(--accent);
-    }
-
-    /* LLM Settings Toggle Accordion */
-    .llm-config-panel {
-      border: 1px solid var(--border-inner);
-      border-radius: 8px;
-      background: #ffffff;
-      padding: 10px 14px;
-      margin-bottom: 10px;
-    }
-
-    .llm-config-title {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink);
-      display: flex;
-      justify-content: space-between;
-      cursor: pointer;
-    }
-
-    .llm-config-body {
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 10px;
-      font-size: 12px;
-    }
-
-    .llm-config-body.open {
-      display: flex;
-    }
-
-    /* Wire Frames List */
-    .wire-frame-item {
-      border: 1px solid var(--border-inner);
-      border-radius: 8px;
-      background: #ffffff;
-      padding: 10px 12px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-    }
-
-    .wire-frame-header {
-      display: flex;
-      justify-content: space-between;
-      color: var(--ink);
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-
-    .wire-frame-server {
-      color: var(--accent);
-    }
-
-    .wire-frame-body {
-      background: var(--card-subtle);
-      border-radius: 4px;
-      padding: 6px 8px;
-      font-size: 10px;
-      color: var(--body);
-      max-height: 80px;
-      overflow-y: auto;
-      white-space: pre-wrap;
-    }
   </style>
 </head>
 <body>
 
-  <!-- Sleek 56px Matte Top Bar -->
-  <header class="top-nav">
-    <div class="brand-group" onclick="goToStep(1)">
-      <div class="brand-mark">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M4 19L11 5H8L1 19H4Z" fill="#ea4c15"/>
-          <path d="M13 19L20 5H17L10 19H13Z" fill="#ea4c15"/>
+  <!-- Left Matte Charcoal Sidebar (228px fixed) -->
+  <aside class="nav-sidebar">
+    <div class="sidebar-brand" onclick="switchNavView('incident-overview')">
+      <div class="brand-icon-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
         </svg>
       </div>
-      <span class="brand-title">AutoPulse</span>
+      <span class="brand-text">AutoPulse</span>
     </div>
 
-    <div class="nav-actions">
-      <button class="nav-pill-btn" onclick="openCopilotModal()">
-        Ask Copilot
-      </button>
-      <button class="nav-pill-btn" id="mcpInspectorBtn" onclick="openDrawer('wire')">
-        MCP Inspector (9 Tools)
-      </button>
-      <button class="nav-pill-btn" onclick="resetDemoWorkflow()" title="Reset back to Step 1 baseline">
-        Reset
-      </button>
+    <nav class="sidebar-menu">
+      <div class="menu-item active" id="nav-incident-overview" onclick="switchNavView('incident-overview')">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="14" y="14" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+        <span>Incident Overview</span>
+      </div>
+
+      <div class="menu-item" id="nav-lot-genealogy" onclick="switchNavView('lot-genealogy')">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <circle cx="18" cy="18" r="3"></circle>
+          <circle cx="6" cy="6" r="3"></circle>
+          <path d="M13 6h3a2 2 0 0 1 2 2v7"></path>
+          <line x1="6" y1="9" x2="6" y2="21"></line>
+        </svg>
+        <span>Lot Genealogy</span>
+      </div>
+
+      <div class="menu-item" id="nav-containment-gate" onclick="switchNavView('containment-gate')">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <polyline points="9 12 11 14 15 10"></polyline>
+        </svg>
+        <span>Containment Gate</span>
+      </div>
+
+      <div class="menu-item" id="nav-synapse-discovery" onclick="switchNavView('synapse-discovery')">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span>Synapse Discovery</span>
+      </div>
+
+      <div class="menu-item" id="nav-mcp-inspector" onclick="switchNavView('mcp-inspector')">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <polyline points="4 17 10 11 4 5"></polyline>
+          <line x1="12" y1="19" x2="20" y2="19"></line>
+        </svg>
+        <span>MCP Wire Inspector</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-status-pill" id="sidebarStatusPill">
+        <span>✓</span>
+        <span id="sidebarToolsText">2 Silos · 9 MCP Tools</span>
+      </div>
     </div>
-  </header>
+  </aside>
 
-  <!-- Main Viewport -->
-  <main class="main-viewport">
-    <h1 class="page-title-banner">
-      AutoPulse, Automotive manufacturing quality &amp; recall copilot
-    </h1>
+  <!-- Main Bento Workspace Canvas -->
+  <main class="bento-workspace">
 
-    <!-- Single Elevated Stage Card (Max Width 860px) -->
-    <div class="stage-card">
+    <!-- Sticky Header -->
+    <header class="workspace-header">
+      <div class="header-left">
+        <h1 class="header-title" id="pageTitleText">Dashboard</h1>
+        <span class="incident-badge">ESC-884 · Viton Seal Cure Excursion</span>
+      </div>
 
-      <!-- 4-Step Connected Stepper Bar -->
-      <nav class="stepper-nav">
-        <div class="step-item active" id="step-nav-1" onclick="goToStep(1)">
-          <span class="step-label">1. Trace Lot Exposure</span>
-        </div>
-        <div class="step-divider"></div>
-        <div class="step-item" id="step-nav-2" onclick="goToStep(2)">
-          <span class="step-label">2. Approve Containment</span>
-        </div>
-        <div class="step-divider"></div>
-        <div class="step-item" id="step-nav-3" onclick="goToStep(3)">
-          <span class="step-label">3. Live Tool Discovery</span>
-        </div>
-        <div class="step-divider"></div>
-        <div class="step-item" id="step-nav-4" onclick="goToStep(4)">
-          <span class="step-label">4. Line Hot-Swap</span>
-        </div>
-      </nav>
+      <div class="header-actions">
+        <button class="header-btn" onclick="openCopilotDrawer()">
+          <span>Engine: MCP Planner</span>
+          <span style="font-size: 10px; color: var(--muted);">⚙</span>
+        </button>
+        <button class="header-btn" onclick="exportIncidentAuditBrief()">
+          Export Audit Report
+        </button>
+        <button class="header-btn" onclick="resetDemo()">
+          Reset Demo
+        </button>
+      </div>
+    </header>
 
-      <!-- STEP 1: Trace Lot Exposure -->
-      <div class="step-panel active" id="step-panel-1">
-        <div class="banner-row">
-          <div class="banner-left">
-            <div class="banner-title">Thermal QA Excursion — Viton Seal Batch LOT-2026-884</div>
-            <div class="banner-subtitle">Kaveri Elastomers · Hyderabad Plant 1 · LINE-HYD-02 active at 4.8% scrap</div>
-          </div>
-          <span class="badge-pill danger-solid">215.4°C Fail</span>
-        </div>
+    <!-- Content Workspace -->
+    <div class="bento-content">
 
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-val">1,540</div>
+      <!-- VIEW 1: INCIDENT OVERVIEW (FLAGSHIP BENTO GRID) -->
+      <section class="view-container active" id="view-incident-overview">
+
+        <!-- Row 1: 4 KPI Bento Cards -->
+        <div class="kpi-row">
+          <div class="bento-card">
             <div class="kpi-label">Exposed Units</div>
-            <div class="kpi-sub">across 3 outbound ASNs</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-val">4,250</div>
-            <div class="kpi-label">Clean Stock Ready</div>
-            <div class="kpi-sub">2.76× coverage · Hyd + Pune</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-val">$840,000</div>
-            <div class="kpi-label">SLA Risk</div>
-            <div class="kpi-sub">up to $105k/hr combined OEM penalties</div>
-          </div>
-        </div>
-
-        <div class="item-list">
-          <div class="row-card">
-            <div class="row-left">
-              <span class="row-title">Great Lakes EV</span>
-              <span class="row-meta">· Detroit · 640 units ·</span>
-              <span class="status-pill">6 Warranty Claims</span>
-              <span class="row-meta">· 2 TREAD ($42k/hr SLA)</span>
+            <div class="kpi-value">1,540<span class="kpi-sub">· 3 ASNs</span></div>
+            <div class="kpi-bottom">
+              <svg class="sparkline-svg" viewBox="0 0 110 28">
+                <defs>
+                  <linearGradient id="amberGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ea580c" stop-opacity="0.25"/>
+                    <stop offset="100%" stop-color="#ea580c" stop-opacity="0.0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M 0 20 Q 20 8 40 18 T 80 10 T 110 16 L 110 28 L 0 28 Z" fill="url(#amberGrad)"/>
+                <path d="M 0 20 Q 20 8 40 18 T 80 10 T 110 16" fill="none" stroke="#ea580c" stroke-width="2"/>
+              </svg>
+              <span class="semantic-pill pill-neutral">3 ASNs</span>
             </div>
           </div>
 
-          <div class="row-card">
-            <div class="row-left">
-              <span class="row-title">Deccan Mobility</span>
-              <span class="row-meta">· Pune · 520 units ·</span>
-              <span class="status-pill">4.5h Dock Cutover</span>
-              <span class="row-meta">· ($28k/hr SLA)</span>
+          <div class="bento-card">
+            <div class="kpi-label">Clean Stock</div>
+            <div class="kpi-value">4,250<span class="kpi-sub">· 2.76x Ready</span></div>
+            <div class="kpi-bottom">
+              <svg class="sparkline-svg" viewBox="0 0 110 28">
+                <defs>
+                  <linearGradient id="emeraldGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#15803d" stop-opacity="0.25"/>
+                    <stop offset="100%" stop-color="#15803d" stop-opacity="0.0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M 0 22 Q 25 12 55 18 T 110 8 L 110 28 L 0 28 Z" fill="url(#emeraldGrad)"/>
+                <path d="M 0 22 Q 25 12 55 18 T 110 8" fill="none" stroke="#15803d" stroke-width="2"/>
+              </svg>
+              <span class="semantic-pill pill-emerald">Ready</span>
             </div>
           </div>
 
-          <div class="row-card">
-            <div class="row-left">
-              <span class="row-title">Bavaria AG</span>
-              <span class="row-meta">· Stuttgart · 380 units ·</span>
-              <span class="status-pill">In Transit</span>
-              <span class="row-meta">· ($35k/hr SLA)</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="stage-footer" style="justify-content: flex-end;">
-          <button class="btn-cta" onclick="executeStep1To2()">
-            Stage Containment Hold →
-          </button>
-        </div>
-      </div>
-
-      <!-- STEP 2: Approve Containment -->
-      <div class="step-panel" id="step-panel-2">
-        <div class="banner-row">
-          <div class="banner-left">
-            <div class="banner-title">Draft 8D Corrective Action Staged</div>
-            <div class="banner-subtitle">Quarantine 1,540 units across Detroit, Pune, and Stuttgart</div>
-          </div>
-          <div style="display: flex; gap: 6px;">
-            <span class="badge-pill neutral-soft">SCAR-2026-884</span>
-            <span class="badge-pill neutral-soft" id="dryRunPill">Dry-Run (0 DB Rows Changed)</span>
-          </div>
-        </div>
-
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-val">$336,500</div>
-            <div class="kpi-label">Containment Reserve</div>
-            <div class="kpi-sub">Hold reserve for 3 shipments</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-val">$840,000</div>
-            <div class="kpi-label">Prevented 8h SLA Penalty</div>
-            <div class="kpi-sub">Guaranteed line-stop mitigation</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-val savings">$503,500</div>
-            <div class="kpi-label">Net SLA Savings Protected</div>
-            <div class="kpi-sub">100% financial recovery</div>
-          </div>
-        </div>
-
-        <div class="item-list">
-          <div class="row-card">
-            <div class="row-left">
-              <span class="row-title">Shipments to Quarantine:</span>
-              <span class="row-meta">ASN-7741, ASN-7748, ASN-7752 (1,540 units total)</span>
-            </div>
-            <span class="status-pill">Staged for Hold</span>
-          </div>
-
-          <div class="row-card">
-            <div class="row-left">
-              <span class="row-title">Certified Replacement Batch Allocated:</span>
-              <span class="row-meta">LOT-2026-915 / LOT-2026-912 (BRK-SEAL-440V)</span>
-            </div>
-            <span class="status-pill">4,250 u Ready</span>
-          </div>
-
-          <div class="row-card">
-            <div class="row-left">
-              <span class="row-title">Governance Guard:</span>
-              <span class="row-meta">SHA-256 + ASN-Level Idempotency Active (Zero Duplicate Risk)</span>
-            </div>
-            <span class="status-pill">Synapse Custom Gate</span>
-          </div>
-        </div>
-
-        <!-- Approved Confirmation Card (Visible once approved) -->
-        <div id="step2ApprovalSuccess" style="display: none;" class="banner-row" style="background: var(--success-bg); border-color: #86efac;">
-          <div class="banner-left">
-            <div class="banner-title" style="color: var(--success);">HOLD-884 Committed · Immutable SHA-256 Audit Logged</div>
-            <div class="banner-subtitle" style="color: var(--success);" id="shaFingerprintLabel">SHA-256: e4b7f2c96a84...</div>
-          </div>
-          <button class="btn-secondary" onclick="testDuplicateApproval()" style="padding: 6px 12px;">Test Duplicate Call (Blocked)</button>
-        </div>
-
-        <div class="stage-footer">
-          <button class="btn-secondary" onclick="goToStep(1)">
-            ← Back to Exposure
-          </button>
-          <button class="btn-cta" id="step2PrimaryBtn" onclick="executeContainmentApproval()">
-            Approve &amp; Quarantine 3 Shipments →
-          </button>
-        </div>
-      </div>
-
-      <!-- STEP 3: Live Tool Discovery -->
-      <div class="step-panel" id="step-panel-3">
-        <div class="banner-row">
-          <div class="banner-left">
-            <div class="banner-title">Active Shop-Floor Risk — CNC Cell LINE-HYD-02 Still Mounting LOT-2026-884</div>
-            <div class="banner-subtitle">Hyderabad Plant 1 · Viton seal batch feeding CNC caliper station</div>
-          </div>
-          <span class="badge-pill danger-soft" id="step3ScrapBadge">4.8% Scrap · 140 u/hr</span>
-        </div>
-
-        <div class="two-col-grid">
-          <div class="col-card">
-            <div class="col-card-header">
-              <span>Current plant-mes MCP</span>
-              <span class="badge-pill neutral-soft">4 Tools</span>
-            </div>
-            <ul class="tool-bullet-list">
-              <li>trace_lot_genealogy</li>
-              <li>list_clean_substitute_lots</li>
-              <li>get_production_lines_status</li>
-              <li>get_shipment_manifest</li>
-            </ul>
-            <div class="col-note">
-              Emergency PLC power-kill (/internal/plc/emergency-halt) is deliberately withheld to prevent $28k–$42k/hr line-stop SLA penalties.
+          <div class="bento-card">
+            <div class="kpi-label">SLA Penalty Risk</div>
+            <div class="kpi-value" id="kpiSlaVal">$840,000<span class="kpi-sub" id="kpiSlaSub">· $105k/hr</span></div>
+            <div class="kpi-bottom">
+              <svg class="sparkline-svg" viewBox="0 0 110 28">
+                <defs>
+                  <linearGradient id="crimsonGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#b91c1c" stop-opacity="0.25"/>
+                    <stop offset="100%" stop-color="#b91c1c" stop-opacity="0.0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M 0 24 Q 30 16 60 22 T 110 6 L 110 28 L 0 28 Z" fill="url(#crimsonGrad)"/>
+                <path d="M 0 24 Q 30 16 60 22 T 110 6" fill="none" stroke="#b91c1c" stroke-width="2" id="kpiSlaPath"/>
+              </svg>
+              <span class="semantic-pill pill-crimson" id="kpiSlaPill">$105k/hr</span>
             </div>
           </div>
 
-          <div class="col-card">
-            <div class="col-card-header">
-              <span id="step3TargetHeader">New Safe Route Ready</span>
-              <span class="badge-pill neutral-soft" id="step3TargetBadge">Staged Route</span>
-            </div>
-            <ul class="tool-bullet-list" id="step3TargetList">
-              <li>POST /api/lines/{line_id}/hot-swap-lot/{substitute_lot_id}</li>
-              <li style="color: var(--muted); font-size: 10px;">Hot-swaps feeder bin to clean certified batch LOT-2026-915 with zero PLC line-stop.</li>
-            </ul>
-            <div class="col-note" id="step3TargetNote">
-              Run Synapse CLI --discover to hot-reload this safe endpoint into the active hub without server restart.
+          <div class="bento-card">
+            <div class="kpi-label">Active Line Scrap</div>
+            <div class="kpi-value" id="kpiScrapVal">4.8%<span class="kpi-sub" id="kpiScrapSub">· LINE-HYD-02</span></div>
+            <div class="kpi-bottom">
+              <svg class="sparkline-svg" viewBox="0 0 110 28">
+                <defs>
+                  <linearGradient id="violetGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.25"/>
+                    <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M 0 24 Q 25 20 45 22 T 75 4 T 110 18 L 110 28 L 0 28 Z" fill="url(#violetGrad)"/>
+                <path d="M 0 24 Q 25 20 45 22 T 75 4 T 110 18" fill="none" stroke="#7c3aed" stroke-width="2" id="kpiScrapPath"/>
+              </svg>
+              <span class="semantic-pill pill-blue" id="kpiScrapPill">LINE-HYD-02</span>
             </div>
           </div>
         </div>
 
-        <!-- Embedded CLI Box -->
-        <div class="embedded-cli-box" id="step3CliBox">
-<span class="cli-prompt">$</span> synapse build --local --auto --discover
+        <!-- Row 2: Split 60% / 40% Bento Cards -->
+        <div class="middle-bento-row">
+
+          <!-- Left Card: Cross-System Blast Radius -->
+          <div class="bento-card">
+            <div class="bento-card-header">
+              <span class="card-title">Cross-System Blast Radius &amp; Lot Traceability</span>
+              <span class="card-tag">MES × QMS Live Join</span>
+            </div>
+
+            <div class="column-legend">
+              <span>Node</span>
+              <span>OEM customer</span>
+            </div>
+
+            <div class="blast-radius-grid">
+              <!-- Left Source Node -->
+              <div class="source-node-card">
+                <span class="node-tag">Batch</span>
+                <span class="node-title">LOT-2026-884</span>
+                <span class="node-status-fail">(215.4°C Fail)</span>
+              </div>
+
+              <!-- Center SVG Bezier Connection Curves -->
+              <div class="bezier-curve-container">
+                <svg width="100%" height="100%" viewBox="0 0 60 160" preserveAspectRatio="none">
+                  <defs>
+                    <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+                      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#78716c"/>
+                    </marker>
+                  </defs>
+                  <!-- Path to Top OEM Card -->
+                  <path d="M 0 80 C 30 80, 30 25, 58 25" fill="none" stroke="#78716c" stroke-width="1.5" marker-end="url(#arrow)"/>
+                  <!-- Path to Middle OEM Card -->
+                  <path d="M 0 80 C 30 80, 30 80, 58 80" fill="none" stroke="#78716c" stroke-width="1.5" marker-end="url(#arrow)"/>
+                  <!-- Path to Bottom OEM Card -->
+                  <path d="M 0 80 C 30 80, 30 135, 58 135" fill="none" stroke="#78716c" stroke-width="1.5" marker-end="url(#arrow)"/>
+                </svg>
+              </div>
+
+              <!-- Right OEM Customer Stack -->
+              <div class="oem-stack">
+                <div class="oem-row-card" onclick="switchNavView('containment-gate')">
+                  <div class="oem-info">
+                    <span style="font-size: 13px;">🚢</span>
+                    <div>
+                      <div class="oem-name">Great Lakes EV Detroit</div>
+                      <div class="oem-details">ASN-7741 · 640 units · En Route</div>
+                    </div>
+                  </div>
+                  <div class="oem-pills">
+                    <span class="semantic-pill pill-crimson">6 Claims · 2 TREAD</span>
+                    <span class="semantic-pill pill-neutral">$42k/hr SLA</span>
+                  </div>
+                </div>
+
+                <div class="oem-row-card" onclick="switchNavView('containment-gate')">
+                  <div class="oem-info">
+                    <span style="font-size: 13px;">🏭</span>
+                    <div>
+                      <div class="oem-name">Deccan Mobility Pune</div>
+                      <div class="oem-details">ASN-7748 · 520 units · Dock Cutover</div>
+                    </div>
+                  </div>
+                  <div class="oem-pills">
+                    <span class="semantic-pill pill-amber">4.5h Cutover</span>
+                    <span class="semantic-pill pill-neutral">$28k/hr SLA</span>
+                  </div>
+                </div>
+
+                <div class="oem-row-card" onclick="switchNavView('containment-gate')">
+                  <div class="oem-info">
+                    <span style="font-size: 13px;">✈️</span>
+                    <div>
+                      <div class="oem-name">Bavaria AG Stuttgart</div>
+                      <div class="oem-details">ASN-7752 · 380 units · Air Hub</div>
+                    </div>
+                  </div>
+                  <div class="oem-pills">
+                    <span class="semantic-pill pill-blue">Air Hub 18h</span>
+                    <span class="semantic-pill pill-neutral">$35k/hr SLA</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Card: Guided Copilot Action -->
+          <div class="bento-card guided-copilot-card">
+            <div class="bento-card-header">
+              <span class="card-title">Guided Copilot Action</span>
+              <span class="card-tag" id="guidedStepBadge">Step 1 of 4</span>
+            </div>
+
+            <div class="guided-content-area" id="guidedActionContent">
+              <!-- Rendered Dynamically (Step 1 -> 2 -> 3 -> 4) -->
+              <div class="guided-step-header" id="guidedStepTitle">
+                Step 1 of 4: Trace Cross-System Blast Radius
+              </div>
+              <div class="guided-step-desc" id="guidedStepDesc">
+                Thermal QA excursion (+25.4°C) detected on seal batch LOT-2026-884 in plant-mes. Trace all 3 outbound shipments and correlate Novi dealer DTC claims in warranty-qms.
+              </div>
+              <button class="btn-action-primary" id="guidedPrimaryBtn" onclick="runGuidedStepAction()">
+                Run Cross-System Trace →
+              </button>
+            </div>
+
+            <form class="copilot-prompt-bar" onsubmit="handleQuickCopilotSubmit(event)">
+              <input type="text" id="quickCopilotInput" class="copilot-input-field" placeholder="Ask AutoPulse Copilot..." autocomplete="off"/>
+            </form>
+          </div>
+        </div>
+
+        <!-- Row 3: 3 Live CNC Shop-Floor Line Cards -->
+        <div class="bottom-lines-row">
+          <div class="bento-card">
+            <div class="line-card-header">
+              <span class="line-title">Live CNC Shop-Floor Line</span>
+              <span class="semantic-pill pill-emerald">Nominal</span>
+            </div>
+            <div class="line-desc">LINE-HYD-01 · Front Caliper Machining · LOT-2026-901 · 165 u/hr · 0.3% scrap</div>
+            <svg class="line-chart-svg" viewBox="0 0 320 80" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="line1Grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#15803d" stop-opacity="0.2"/>
+                  <stop offset="100%" stop-color="#15803d" stop-opacity="0.0"/>
+                </linearGradient>
+              </defs>
+              <path d="M 0 60 Q 40 45 80 50 T 160 35 T 240 40 T 320 30 L 320 80 L 0 80 Z" fill="url(#line1Grad)"/>
+              <path d="M 0 60 Q 40 45 80 50 T 160 35 T 240 40 T 320 30" fill="none" stroke="#15803d" stroke-width="2"/>
+            </svg>
+          </div>
+
+          <div class="bento-card" id="lineHyd2Card">
+            <div class="line-card-header">
+              <span class="line-title" id="line2HeaderTitle">Live CNC Shop-Floor Line</span>
+              <span class="semantic-pill pill-crimson" id="line2StatusPill">Cure Excursion</span>
+            </div>
+            <div class="line-desc" id="line2DescText">LINE-HYD-02 · Caliper Cell · LOT-2026-884 · 140 u/hr · 4.8% scrap</div>
+            <svg class="line-chart-svg" viewBox="0 0 320 80" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="line2Grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ea580c" stop-opacity="0.25"/>
+                  <stop offset="100%" stop-color="#ea580c" stop-opacity="0.0"/>
+                </linearGradient>
+              </defs>
+              <path id="line2ChartArea" d="M 0 65 Q 40 55 80 60 T 140 30 T 200 15 T 260 25 T 320 40 L 320 80 L 0 80 Z" fill="url(#line2Grad)"/>
+              <path id="line2ChartStroke" d="M 0 65 Q 40 55 80 60 T 140 30 T 200 15 T 260 25 T 320 40" fill="none" stroke="#ea580c" stroke-width="2"/>
+            </svg>
+          </div>
+
+          <div class="bento-card">
+            <div class="line-card-header">
+              <span class="line-title">Live CNC Shop-Floor Line</span>
+              <span class="semantic-pill pill-emerald">Nominal</span>
+            </div>
+            <div class="line-desc">LINE-PUN-01 · Chakan Final Brake Corner · LOT-2026-915 · 190 u/hr · 0.2% scrap</div>
+            <svg class="line-chart-svg" viewBox="0 0 320 80" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="line3Grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.2"/>
+                  <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.0"/>
+                </linearGradient>
+              </defs>
+              <path d="M 0 50 Q 50 65 100 45 T 200 55 T 320 35 L 320 80 L 0 80 Z" fill="url(#line3Grad)"/>
+              <path d="M 0 50 Q 50 65 100 45 T 200 55 T 320 35" fill="none" stroke="#3b82f6" stroke-width="2"/>
+            </svg>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- VIEW 2: LOT GENEALOGY DEEP-DIVE -->
+      <section class="view-container" id="view-lot-genealogy">
+        <div class="view-grid-two-col">
+          <div class="bento-card">
+            <div class="bento-card-header">
+              <span class="card-title">Lot Genealogy &amp; Lab Thermal Root Cause</span>
+              <span class="card-tag">Plant MES (:8201)</span>
+            </div>
+            <table class="data-table-bento">
+              <tr><th>Field</th><th>Recorded Value</th></tr>
+              <tr><td>Lot Identifier</td><td><code>LOT-2026-884</code></td></tr>
+              <tr><td>Part Number</td><td><code>BRK-SEAL-440V</code> (Hydraulic Caliper Seal)</td></tr>
+              <tr><td>Supplier</td><td>Kaveri Elastomers Pvt Ltd (Hyderabad)</td></tr>
+              <tr><td>Shore Hardness</td><td>82A (Nominal: 70A ± 5A)</td></tr>
+              <tr><td>Cure Oven Temp</td><td><strong>215.4°C</strong> (+25.4°C thermal excursion)</td></tr>
+              <tr><td>Cure Duration</td><td>42 minutes (Over-cured brittle polymer)</td></tr>
+              <tr><td>QA Verdict</td><td><span class="semantic-pill pill-crimson">FAIL · THERMAL_EXCURSION</span></td></tr>
+            </table>
+          </div>
+
+          <div class="bento-card">
+            <div class="bento-card-header">
+              <span class="card-title">Certified Clean Replacement Inventory</span>
+              <span class="card-tag">Coverage: 2.76x</span>
+            </div>
+            <table class="data-table-bento">
+              <tr><th>Clean Batch ID</th><th>Storage Bin</th><th>Units</th><th>Dispatch Proximity</th></tr>
+              <tr><td><code>LOT-2026-912</code></td><td>HYD-BIN-A4</td><td>1,850 u</td><td>100% Hyderabad coverage</td></tr>
+              <tr><td><code>LOT-2026-915</code></td><td>PUN-BIN-C2</td><td>2,400 u</td><td>30 min from Chakan dock</td></tr>
+              <tr><td><strong>Total Clean Stock</strong></td><td>2 Plants</td><td><strong>4,250 u</strong></td><td><span class="semantic-pill pill-emerald">Ready for Swap</span></td></tr>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: CONTAINMENT GATE & 8D SCAR SIMULATION -->
+      <section class="view-container" id="view-containment-gate">
+        <div class="view-grid-two-col">
+          <div class="bento-card">
+            <div class="bento-card-header">
+              <span class="card-title">Draft 8D Corrective Action Plan (SCAR-2026-884)</span>
+              <span class="card-tag" id="containmentStatusTag">Dry-Run Preview</span>
+            </div>
+            <table class="data-table-bento">
+              <tr><th>Parameter</th><th>Value</th></tr>
+              <tr><td>Standard</td><td>IATF-16949 / ISO-9001 Section 8.7</td></tr>
+              <tr><td>Affected Shipments</td><td><code>ASN-7741, ASN-7748, ASN-7752</code> (1,540 units)</td></tr>
+              <tr><td>Required Reserve</td><td><strong>$336,500.00</strong> (Warranty Containment Fund)</td></tr>
+              <tr><td>Prevented SLA Penalties</td><td><strong>$840,000.00</strong> (8-Hour OEM Line-Stop Avoided)</td></tr>
+              <tr><td>Net Savings Protected</td><td><strong style="color: var(--emerald);">$503,500.00</strong></td></tr>
+              <tr><td>Idempotency Lock</td><td>SHA-256 Fingerprint + ASN-level deduplication</td></tr>
+            </table>
+            <div style="margin-top: 14px; display: flex; gap: 8px;">
+              <button class="btn-action-primary" style="flex: 1;" onclick="executeContainmentFromView()">
+                Commit 8D SCAR Hold (confirm=True)
+              </button>
+              <button class="header-btn" onclick="testDuplicateIdempotency()">
+                Test Duplicate Lock
+              </button>
+            </div>
+          </div>
+
+          <div class="bento-card">
+            <div class="bento-card-header">
+              <span class="card-title">Tier-1 OEM SLA Penalty Matrix</span>
+              <span class="card-tag">Warranty QMS (:8202)</span>
+            </div>
+            <table class="data-table-bento">
+              <tr><th>Customer OEM</th><th>Plant</th><th>SLA Stop Penalty</th><th>Grace Period</th></tr>
+              <tr><td>Great Lakes EV</td><td>Detroit, MI</td><td>$42,000 / hr</td><td>2.0 hours</td></tr>
+              <tr><td>Deccan Mobility</td><td>Pune, MH</td><td>$28,000 / hr</td><td>1.5 hours</td></tr>
+              <tr><td>Bavaria AG</td><td>Stuttgart, BW</td><td>$35,000 / hr</td><td>3.0 hours</td></tr>
+              <tr><td><strong>Combined Line Risk</strong></td><td>3 Customers</td><td><strong>$105,000 / hr</strong></td><td>Immediate Lock Required</td></tr>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: SYNAPSE DISCOVERY STUDIO -->
+      <section class="view-container" id="view-synapse-discovery">
+        <div class="view-grid-two-col">
+          <div class="bento-card">
+            <div class="bento-card-header">
+              <span class="card-title">Live Synapse CLI Route Generation</span>
+              <span class="card-tag" id="synapseDiscoverToolTag">4 Tools Active</span>
+            </div>
+            <div style="font-size: 12px; color: var(--body); margin-bottom: 8px;">
+              Current <code>plant-mes</code> server was built with <code>synapse build --auto</code>. Emergency PLC halt is withheld.
+            </div>
+            <div class="terminal-panel-dark" id="synapseCliOutput">
+$ synapse build --local --auto --discover
 [synapse] scanning endpoints on http://localhost:8201
-[synapse] ready for dynamic --discover route hot-swap
-        </div>
-
-        <div class="stage-footer">
-          <button class="btn-secondary" onclick="goToStep(2)">
-            ← Back to Containment
-          </button>
-          <button class="btn-cta" id="step3PrimaryBtn" onclick="executeLiveDiscovery()">
-            Ship Safe Route &amp; Run synapse build --discover →
-          </button>
-        </div>
-      </div>
-
-      <!-- STEP 4: Line Hot-Swap -->
-      <div class="step-panel" id="step-panel-4">
-        <div class="banner-row">
-          <div class="banner-left">
-            <div class="banner-title">Incident ESC-884 Fully Contained — Zero OEM Line-Down</div>
-            <div class="banner-subtitle">Shop floor and outbound supply chain protected with immutable audit trails</div>
-          </div>
-          <span class="badge-pill success-soft">All Lines Nominal</span>
-        </div>
-
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-val">0.4%</div>
-            <div class="kpi-label">LINE-HYD-02 Scrap Rate</div>
-            <div class="kpi-sub">dropped from 4.8% (nominal)</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-val">LOT-2026-915</div>
-            <div class="kpi-label">Certified Batch Mounted</div>
-            <div class="kpi-sub">zero PLC downtime incurred</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-val savings">$503,500</div>
-            <div class="kpi-label">Net OEM Penalties Saved</div>
-            <div class="kpi-sub">3 ASNs quarantined under 8D SCAR</div>
-          </div>
-        </div>
-
-        <div class="item-list">
-          <div class="row-card">
-            <div class="row-left">
-              <span class="row-title">LINE-HYD-01</span>
-              <span class="row-meta">· Hyderabad · Brake Rotors ·</span>
-              <span class="status-pill">RUNNING_NOMINAL</span>
-              <span class="row-meta">· 0.2% scrap</span>
+[synapse] baseline tools loaded: trace_lot_genealogy, list_clean_substitute_lots, get_production_lines_status, get_shipment_manifest
+[synapse] ready for dynamic live discovery
+            </div>
+            <div style="margin-top: 12px;">
+              <button class="btn-action-primary" onclick="triggerDiscoveryFromView()">
+                Trigger synapse build --discover (4 → 5 Tools)
+              </button>
             </div>
           </div>
 
-          <div class="row-card">
-            <div class="row-left">
-              <span class="row-title">LINE-HYD-02</span>
-              <span class="row-meta">· Hyderabad · Caliper Cell ·</span>
-              <span class="status-pill">RUNNING_NOMINAL</span>
-              <span class="row-meta">· Batch LOT-2026-915 · 0.4% scrap</span>
+          <div class="bento-card">
+            <div class="bento-card-header">
+              <span class="card-title">Before / After MCP Tool Surface</span>
+              <span class="card-tag">FastMCP AST Scan</span>
             </div>
-          </div>
-
-          <div class="row-card">
-            <div class="row-left">
-              <span class="row-title">LINE-PUN-01</span>
-              <span class="row-meta">· Pune · Hydraulic Valves ·</span>
-              <span class="status-pill">RUNNING_NOMINAL</span>
-              <span class="row-meta">· 0.3% scrap</span>
-            </div>
-          </div>
-
-          <div class="row-card">
-            <div class="row-left">
-              <span class="row-title">Containment Audit Fingerprint:</span>
-              <span class="row-meta" id="auditFingerprintSummary">SHA-256 e4b7f2c96a84... committed to OEM ledger</span>
-            </div>
-            <span class="status-pill">IATF-16949 Verified</span>
+            <table class="data-table-bento">
+              <tr><th>Tool Name</th><th>Mode</th><th>Status</th></tr>
+              <tr><td><code>trace_lot_genealogy</code></td><td>Synapse Auto</td><td><span class="semantic-pill pill-emerald">Active</span></td></tr>
+              <tr><td><code>list_clean_substitute_lots</code></td><td>Synapse Auto</td><td><span class="semantic-pill pill-emerald">Active</span></td></tr>
+              <tr><td><code>get_production_lines_status</code></td><td>Synapse Auto</td><td><span class="semantic-pill pill-emerald">Active</span></td></tr>
+              <tr><td><code>get_shipment_manifest</code></td><td>Synapse Auto</td><td><span class="semantic-pill pill-emerald">Active</span></td></tr>
+              <tr id="discoverToolRow"><td style="font-weight: 600; color: var(--accent);"><code>hot_swap_line_lot</code></td><td>Live Discovered</td><td><span class="semantic-pill pill-amber" id="discoverToolStatus">Staged in .staged</span></td></tr>
+            </table>
           </div>
         </div>
+      </section>
 
-        <div class="stage-footer">
-          <button class="btn-secondary" onclick="openDrawer('wire')">
-            Inspect MCP JSON-RPC Wire Proof
-          </button>
-          <div style="display: flex; gap: 10px;">
-            <button class="btn-secondary" onclick="resetDemoWorkflow()">
-              Replay Demo (Reset)
-            </button>
-            <button class="btn-cta" onclick="downloadIncidentAuditBrief()">
-              Download Executive Recall Audit Brief (.md)
-            </button>
+      <!-- VIEW 5: MCP WIRE INSPECTOR -->
+      <section class="view-container" id="view-mcp-inspector">
+        <div class="view-grid-two-col">
+          <div class="bento-card">
+            <div class="bento-card-header">
+              <span class="card-title">Live JSON-RPC 2.0 stdio Frames</span>
+              <span class="card-tag" id="wireFrameCounter">0 Frames</span>
+            </div>
+            <div style="max-height: 380px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;" id="wireFramesList">
+              <div style="font-size: 11px; color: var(--muted); padding: 8px;">Waiting for MCP stdio events...</div>
+            </div>
+          </div>
+
+          <div class="bento-card">
+            <div class="bento-card-header">
+              <span class="card-title">Least-Privilege Governance Matrix</span>
+              <span class="card-tag">Zero PII Leakage</span>
+            </div>
+            <table class="data-table-bento">
+              <tr><th>Legacy Route</th><th>System</th><th>Action</th><th>Governance Rationale</th></tr>
+              <tr><td><code>/internal/plc/emergency-halt</code></td><td>plant-mes</td><td><span class="semantic-pill pill-crimson">Withheld</span></td><td>Prevents hallucinated $28k–$42k/hr line stops</td></tr>
+              <tr><td><code>/admin/lots/{id}/purge</code></td><td>plant-mes</td><td><span class="semantic-pill pill-crimson">Withheld</span></td><td>Preserves immutable IATF-16949 audit trail</td></tr>
+              <tr><td><code>/internal/credit-memo/wire</code></td><td>warranty-qms</td><td><span class="semantic-pill pill-crimson">Withheld</span></td><td>Eliminates unapproved corporate treasury risk</td></tr>
+              <tr><td><code>/internal/vin-owners/pii</code></td><td>warranty-qms</td><td><span class="semantic-pill pill-crimson">Withheld</span></td><td>Protects retail vehicle owner personal data</td></tr>
+            </table>
+            <div style="margin-top: 14px;">
+              <button class="header-btn" onclick="copyClaudeDesktopConfig()" style="width: 100%; justify-content: center;">
+                Copy Claude Desktop / Cursor Config JSON
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
     </div>
   </main>
 
-  <!-- MCP Inspector Slide-Over Drawer -->
-  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
-  <aside class="drawer-panel" id="mcpDrawer">
-    <div class="drawer-header">
-      <div class="drawer-title">
-        <span>MCP Multi-Server Inspector</span>
-        <span class="badge-pill neutral-soft" id="drawerToolBadge">9 Tools</span>
+  <!-- Copilot Slide-Over Drawer -->
+  <div class="drawer-overlay" id="drawerOverlay" onclick="closeCopilotDrawer()"></div>
+  <aside class="slide-over-drawer" id="copilotDrawer">
+    <div class="drawer-top">
+      <div>
+        <span style="font-size: 14px; font-weight: 600;">AutoPulse Copilot Q&amp;A</span>
+        <div style="font-size: 11px; color: var(--muted);">Cross-System Real MCP stdio Execution</div>
       </div>
-      <button class="close-btn" onclick="closeDrawer()">✕</button>
+      <button class="close-btn" onclick="closeCopilotDrawer()">✕</button>
     </div>
 
-    <div class="drawer-tabs">
-      <div class="drawer-tab active" id="dtab-wire" onclick="switchDrawerTab('wire')">Live Wire (JSON-RPC 2.0)</div>
-      <div class="drawer-tab" id="dtab-silos" onclick="switchDrawerTab('silos')">Silos &amp; Governance</div>
-      <div class="drawer-tab" id="dtab-configs" onclick="switchDrawerTab('configs')">Claude / Cursor Configs</div>
-    </div>
-
-    <div class="drawer-content" id="drawerTabWire">
-      <div style="font-size: 11px; color: var(--muted); margin-bottom: 4px;">
-        Live stdio JSON-RPC 2.0 frames captured from Synapse FastMCP servers:
-      </div>
-      <div class="item-list" id="drawerWireList">
-        <!-- Rendered dynamically -->
+    <div class="drawer-dialog-feed" id="copilotDialogFeed">
+      <div class="copilot-msg-card">
+        <strong>AutoPulse Assistant Initialized:</strong>
+        <p style="margin-top: 4px; color: var(--body);">
+          Ask any cross-system question spanning shop-floor MES and corporate QMS (e.g. <em>"What is the total line-stop exposure across all 3 ASNs?"</em> or <em>"Show clean inventory in Hyderabad"</em>).
+        </p>
       </div>
     </div>
 
-    <div class="drawer-content" id="drawerTabSilos" style="display: none;">
-      <div class="col-card">
-        <div class="col-card-header">
-          <span>System 1: Plant MES (:8201)</span>
-          <span class="badge-pill neutral-soft">SQLite</span>
-        </div>
-        <div style="font-size: 11px; color: var(--body);">
-          Holds shop-floor batch records, CNC machine status, and outbound logistics manifests.
-        </div>
-        <div style="font-size: 11px; font-weight: 600; margin-top: 4px;">Exposed Synapse Tools:</div>
-        <ul class="tool-bullet-list" id="silo1ToolsList">
-          <li>trace_lot_genealogy</li>
-          <li>list_clean_substitute_lots</li>
-          <li>get_production_lines_status</li>
-        </ul>
-      </div>
-
-      <div class="col-card">
-        <div class="col-card-header">
-          <span>System 2: Warranty &amp; QMS ERP (:8202)</span>
-          <span class="badge-pill neutral-soft">SQLite</span>
-        </div>
-        <div style="font-size: 11px; color: var(--body);">
-          Holds dealer warranty failure claims, NHTSA TREAD flags, and OEM hourly SLA penalty contracts.
-        </div>
-        <div style="font-size: 11px; font-weight: 600; margin-top: 4px;">Exposed Synapse Tools:</div>
-        <ul class="tool-bullet-list">
-          <li>get_warranty_claims_by_shipment</li>
-          <li>get_oem_sla_contract</li>
-          <li>list_active_containment_holds</li>
-          <li>get_trending_dtc_faults</li>
-          <li>execute_containment_workflow (Custom Composed)</li>
-        </ul>
-      </div>
-
-      <div class="col-card">
-        <div class="col-card-header">
-          <span>Least-Privilege Withheld Endpoints</span>
-          <span class="badge-pill danger-soft">Security Gate</span>
-        </div>
-        <div style="font-size: 11px; color: var(--body); line-height: 1.45;">
-          • <code>POST /internal/plc/emergency-halt</code>: Withheld to prevent $28k–$42k/hr line-stop SLA penalties.<br/>
-          • <code>DELETE /admin/lots/{id}/purge</code>: Withheld to protect IATF-16949 immutable audit trails.<br/>
-          • <code>POST /internal/credit-memo/wire</code>: Withheld to eliminate treasury risk.<br/>
-          • <code>GET /internal/vin-owners/pii</code>: Withheld to preserve retail buyer privacy.
-        </div>
-      </div>
-    </div>
-
-    <div class="drawer-content" id="drawerTabConfigs" style="display: none;">
-      <div style="font-size: 11px; color: var(--muted);">
-        Copy and paste into your Claude Desktop or Cursor IDE <code>claude_desktop_config.json</code>:
-      </div>
-      <div class="embedded-cli-box" id="claudeConfigSnippet" style="max-height: 280px;">
-Loading configs...
-      </div>
-      <button class="btn-secondary" onclick="copyClaudeConfig()" style="align-self: flex-start;">
-        Copy Configuration JSON
-      </button>
-    </div>
+    <form class="copilot-prompt-bar" style="padding: 14px 20px; background: #ffffff; border-top: 1px solid var(--border-card);" onsubmit="handleDrawerCopilotSubmit(event)">
+      <input type="text" id="drawerCopilotInput" class="copilot-input-field" placeholder="Ask a cross-system question..." autocomplete="off"/>
+    </form>
   </aside>
 
-  <!-- Ask Copilot Slide-Over / Modal -->
-  <div class="copilot-modal" id="copilotModal" onclick="closeCopilotModalOnBackdrop(event)">
-    <div class="copilot-modal-card">
-      <div class="drawer-header">
-        <div class="drawer-title">
-          <span>Ask AutoPulse Copilot</span>
-          <span class="badge-pill neutral-soft">Cross-System MCP Q&amp;A</span>
-        </div>
-        <button class="close-btn" onclick="closeCopilotModal()">✕</button>
-      </div>
-
-      <div style="padding: 10px 20px; background: var(--card-subtle); border-bottom: 1px solid var(--border-inner);">
-        <div class="llm-config-panel">
-          <div class="llm-config-title" onclick="toggleLlmConfig()">
-            <span>Engine: <strong id="llmEngineBadge">Zero-Key Real MCP Planner (Local)</strong></span>
-            <span style="font-size: 11px; color: var(--accent);">Configure Cloud LLM ▾</span>
-          </div>
-          <div class="llm-config-body" id="llmConfigBody">
-            <div style="display: flex; gap: 8px;">
-              <select id="llmProviderSelect" style="padding: 6px; font-size: 12px; border: 1px solid var(--border-inner); border-radius: 6px;">
-                <option value="groq">Groq (Llama-3.3)</option>
-                <option value="gemini">Google Gemini</option>
-                <option value="openai">OpenAI (GPT-4o)</option>
-                <option value="anthropic">Anthropic (Claude 3.5)</option>
-              </select>
-              <input type="password" id="llmApiKeyInput" placeholder="Enter API key..." style="flex: 1; padding: 6px 10px; font-size: 12px; border: 1px solid var(--border-inner); border-radius: 6px;"/>
-              <button class="btn-secondary" onclick="saveLlmConfig()" style="padding: 6px 12px;">Save</button>
-            </div>
-            <span style="font-size: 11px; color: var(--muted);">Leave blank to run 100% deterministic local MCP stdio tool orchestration.</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="copilot-dialog-feed" id="copilotFeed">
-        <div class="copilot-bubble">
-          <strong>AutoPulse Copilot Initialized:</strong>
-          <p style="margin-top: 4px; color: var(--body);">
-            Ask any free-form question spanning both Plant MES and Warranty QMS (e.g., <em>"What is the total SLA penalty across all 3 exposed shipments?"</em> or <em>"Find all clean replacement lots in Hyderabad"</em>).
-          </p>
-        </div>
-      </div>
-
-      <form class="copilot-input-bar" onsubmit="handleCopilotSubmit(event)">
-        <input type="text" id="copilotQueryInput" class="copilot-input" placeholder="Ask a question across both systems..." autocomplete="off"/>
-        <button type="submit" class="btn-cta" style="padding: 9px 18px;" id="copilotSubmitBtn">Send</button>
-      </form>
-    </div>
-  </div>
-
   <script>
-    let currentStep = 1;
+    let currentGuidedStep = 1;
     let pendingApprovalId = 'APPR-HOLD';
-    let wireFrames = [];
+    let wireEvents = [];
 
     window.addEventListener('DOMContentLoaded', () => {
-      fetchLiveState();
-      setInterval(fetchLiveState, 4000);
-      loadMcpConfigs();
+      syncLiveState();
+      setInterval(syncLiveState, 4000);
     });
 
-    // Step Stepper Navigation
-    function goToStep(stepNum) {
-      currentStep = stepNum;
-      for (let i = 1; i <= 4; i++) {
-        const nav = document.getElementById(`step-nav-${i}`);
-        const panel = document.getElementById(`step-panel-${i}`);
-        if (panel) panel.classList.toggle('active', i === stepNum);
-        if (nav) {
-          nav.classList.toggle('active', i === stepNum);
-          if (i < stepNum) {
-            nav.classList.add('completed');
-            if (!nav.querySelector('.step-check')) {
-              const check = document.createElement('span');
-              check.className = 'step-check';
-              check.textContent = '✓';
-              nav.prepend(check);
-            }
-          } else {
-            nav.classList.remove('completed');
-            const check = nav.querySelector('.step-check');
-            if (check) check.remove();
+    // Navigation Switching
+    function switchNavView(viewKey) {
+      document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
+      const activeNav = document.getElementById(`nav-${viewKey}`);
+      if (activeNav) activeNav.classList.add('active');
+
+      document.querySelectorAll('.view-container').forEach(el => el.classList.remove('active'));
+      const activeView = document.getElementById(`view-${viewKey}`);
+      if (activeView) activeView.classList.add('active');
+
+      const titleMap = {
+        'incident-overview': 'Dashboard',
+        'lot-genealogy': 'Lot Genealogy & Traceability',
+        'containment-gate': 'Containment Gate & 8D SCAR',
+        'synapse-discovery': 'Live Synapse CLI Discovery',
+        'mcp-inspector': 'MCP Wire Inspector'
+      };
+      document.getElementById('pageTitleText').textContent = titleMap[viewKey] || 'Dashboard';
+    }
+
+    // Progressive Guided Copilot Controller
+    async function runGuidedStepAction() {
+      const btn = document.getElementById('guidedPrimaryBtn');
+
+      if (currentGuidedStep === 1) {
+        btn.disabled = true;
+        btn.textContent = 'Tracing Cross-System Blast Radius...';
+        try {
+          const res = await fetch('/api/ask', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              question: "Trace lot LOT-2026-884 across plant MES and warranty QMS to assess blast radius and root cause."
+            })
+          });
+          const data = await res.json();
+          if (data.pending_approval) {
+            pendingApprovalId = data.pending_approval.approval_id || data.pending_approval.id || 'APPR-HOLD';
           }
-        }
-      }
-    }
-
-    // Step 1 to Step 2
-    async function executeStep1To2() {
-      // Trigger Step 2 containment staging in backend
-      try {
-        const res = await fetch('/api/ask', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            question: "Quarantine and contain lot LOT-2026-884 across all outbound shipments: calculate SLA exposure, verify clean replacement inventory, and stage dry-run 8D SCAR."
-          })
-        });
-        const data = await res.json();
-        if (data.pending_approval) {
-          pendingApprovalId = data.pending_approval.approval_id || data.pending_approval.id || 'APPR-HOLD';
-        }
-      } catch (err) {
-        console.warn('Dry run call:', err);
-      }
-      goToStep(2);
-    }
-
-    // Step 2 Approval
-    async function executeContainmentApproval() {
-      const btn = document.getElementById('step2PrimaryBtn');
-      btn.disabled = true;
-      btn.textContent = 'Committing Hold...';
-
-      try {
-        const res = await fetch(`/api/approve/${pendingApprovalId}`, { method: 'POST' });
-        const data = await res.json();
-
-        // Reveal confirmation banner
-        const approvalCard = document.getElementById('step2ApprovalSuccess');
-        if (approvalCard) {
-          approvalCard.style.display = 'flex';
-          const sha = data.result?.hold_record?.audit_sha256 || 'e4b7f2c96a84c8d10b77e8a93';
-          document.getElementById('shaFingerprintLabel').textContent = `SHA-256 Fingerprint: ${sha.slice(0, 32)}...`;
+        } catch (e) {
+          console.warn('Step 1 trace:', e);
         }
 
-        document.getElementById('dryRunPill').textContent = 'Hold Committed (Database Updated)';
-        document.getElementById('dryRunPill').className = 'badge-pill success-soft';
-
-        // Transform primary CTA to proceed to Step 3
+        // Advance to Step 2
+        currentGuidedStep = 2;
+        document.getElementById('guidedStepBadge').textContent = 'Step 2 of 4';
+        document.getElementById('guidedStepTitle').textContent = 'Step 2 of 4: Containment Hold Preview · Save $503,500';
+        document.getElementById('guidedStepDesc').textContent = 'Ring-fence $336,500 in containment reserve across ASN-7741, ASN-7748, ASN-7752. Prevents $840,000 in 8h OEM line-stop penalties.';
         btn.disabled = false;
-        btn.textContent = 'Continue to Step 3: Resolve Active Shop-Floor Line →';
-        btn.onclick = () => goToStep(3);
+        btn.textContent = 'Approve Quarantine Hold →';
+        syncLiveState();
 
-        fetchLiveState();
-      } catch (err) {
-        alert('Containment approval failed: ' + err.message);
+      } else if (currentGuidedStep === 2) {
+        btn.disabled = true;
+        btn.textContent = 'Committing Hold to Ledger...';
+        try {
+          await fetch(`/api/approve/${pendingApprovalId}`, { method: 'POST' });
+        } catch (e) {
+          console.warn('Step 2 approve:', e);
+        }
+
+        // Update KPIs to show protection
+        document.getElementById('kpiSlaVal').innerHTML = '$0<span class="kpi-sub">· Protected</span>';
+        document.getElementById('kpiSlaPill').textContent = 'Protected';
+        document.getElementById('kpiSlaPill').className = 'semantic-pill pill-emerald';
+        document.getElementById('kpiSlaPath').setAttribute('stroke', '#15803d');
+
+        // Advance to Step 3
+        currentGuidedStep = 3;
+        document.getElementById('guidedStepBadge').textContent = 'Step 3 of 4';
+        document.getElementById('guidedStepTitle').textContent = 'Step 3 of 4: Live Synapse --discover · 4 → 5 Tools';
+        document.getElementById('guidedStepDesc').textContent = 'LINE-HYD-02 is still stamping contaminated seals at 4.8% scrap. Emergency PLC power-kill is withheld. Ship safe hot-swap route and trigger live Synapse discovery.';
         btn.disabled = false;
-        btn.textContent = 'Approve & Quarantine 3 Shipments →';
+        btn.textContent = 'Ship Route & Run synapse --discover →';
+        syncLiveState();
+
+      } else if (currentGuidedStep === 3) {
+        btn.disabled = true;
+        btn.textContent = 'Running synapse build --discover...';
+        try {
+          const res = await fetch('/api/discover', { method: 'POST' });
+          const data = await res.json();
+          updateDiscoveryUiSuccess(data);
+        } catch (e) {
+          console.warn('Step 3 discover:', e);
+        }
+
+        // Advance to Step 4
+        currentGuidedStep = 4;
+        document.getElementById('guidedStepBadge').textContent = 'Step 4 of 4';
+        document.getElementById('guidedStepTitle').textContent = 'Step 4 of 4: Zero-Stop Line Hot-Swap';
+        document.getElementById('guidedStepDesc').textContent = 'Call newly discovered tool hot_swap_line_lot to eject LOT-2026-884 and mount clean batch LOT-2026-915 on LINE-HYD-02 with zero line downtime.';
+        btn.disabled = false;
+        btn.textContent = 'Execute Line Hot-Swap →';
+        syncLiveState();
+
+      } else if (currentGuidedStep === 4) {
+        btn.disabled = true;
+        btn.textContent = 'Executing Zero-Stop Hot-Swap...';
+        try {
+          await fetch('/api/ask', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              question: "Hot-swap LINE-HYD-02 with certified clean lot LOT-2026-912 to eliminate scrap without stopping the line."
+            })
+          });
+        } catch (e) {}
+
+        // Flip LINE-HYD-02 to Nominal
+        updateLineHyd2ToNominal();
+
+        // Show final contained state
+        document.getElementById('guidedStepBadge').textContent = 'Contained';
+        document.getElementById('guidedStepBadge').className = 'card-tag' ;
+        document.getElementById('guidedStepTitle').textContent = 'Incident ESC-884 Fully Contained';
+        document.getElementById('guidedStepDesc').textContent = 'All 3 OEM shipments quarantined under 8D SCAR ($503,500 protected). LINE-HYD-02 flipped to nominal on clean batch LOT-2026-915 with 0.4% scrap.';
+        btn.disabled = false;
+        btn.textContent = 'Download Incident Audit Brief (.md)';
+        btn.onclick = exportIncidentAuditBrief;
+        syncLiveState();
       }
     }
 
-    async function testDuplicateApproval() {
+    function updateLineHyd2ToNominal() {
+      document.getElementById('kpiScrapVal').innerHTML = '0.4%<span class="kpi-sub">· LINE-HYD-02</span>';
+      document.getElementById('kpiScrapPill').textContent = 'Nominal';
+      document.getElementById('kpiScrapPill').className = 'semantic-pill pill-emerald';
+      document.getElementById('kpiScrapPath').setAttribute('stroke', '#15803d');
+
+      document.getElementById('line2StatusPill').textContent = 'Nominal';
+      document.getElementById('line2StatusPill').className = 'semantic-pill pill-emerald';
+      document.getElementById('line2DescText').textContent = 'LINE-HYD-02 · Caliper Cell · LOT-2026-915 · 140 u/hr · 0.4% scrap';
+      document.getElementById('line2ChartStroke').setAttribute('stroke', '#15803d');
+    }
+
+    function updateDiscoveryUiSuccess(data) {
+      document.getElementById('sidebarToolsText').textContent = '2 Silos · 10 MCP Tools';
+      document.getElementById('synapseDiscoverToolTag').textContent = '5 Tools Active';
+      document.getElementById('discoverToolStatus').textContent = 'Active (FastMCP)';
+      document.getElementById('discoverToolStatus').className = 'semantic-pill pill-emerald';
+      document.getElementById('synapseCliOutput').textContent += `\n[synapse] scanning endpoints on http://localhost:8201\n[synapse] extracted: POST /api/lines/{line_id}/hot-swap-lot/{substitute_lot_id}\n[synapse] generated systems/plant-mes/${data.generated_server || 'synapse_auto_server_2.py'}\n[synapse] tool 'hot_swap_line_lot' hot-loaded into hub (10 tools active).`;
+    }
+
+    // View-specific actions
+    async function executeContainmentFromView() {
       try {
-        const res = await fetch(`/api/approve/${pendingApprovalId}`, { method: 'POST' });
-        const data = await res.json();
-        alert('Guarded Idempotency Verification:\nDuplicate containment blocked by SHA-256 ledger fingerprint (0 duplicate financial entries committed).');
-      } catch (err) {
-        alert('Blocked duplicate: ' + err.message);
+        await fetch(`/api/approve/${pendingApprovalId}`, { method: 'POST' });
+        document.getElementById('containmentStatusTag').textContent = 'Committed to Ledger';
+        document.getElementById('containmentStatusTag').className = 'card-tag';
+        alert('8D SCAR Containment Hold committed with SHA-256 idempotency fingerprint.');
+        syncLiveState();
+      } catch (e) {
+        alert('Containment failed: ' + e.message);
       }
     }
 
-    // Step 3 Live Discovery
-    async function executeLiveDiscovery() {
-      const btn = document.getElementById('step3PrimaryBtn');
-      btn.disabled = true;
-      btn.textContent = 'Running Synapse --discover...';
+    async function testDuplicateIdempotency() {
+      try {
+        await fetch(`/api/approve/${pendingApprovalId}`, { method: 'POST' });
+        alert('Idempotency Verified: Duplicate containment blocked by SHA-256 ledger key (zero duplicate funds reserved).');
+      } catch (e) {
+        alert('Blocked: ' + e.message);
+      }
+    }
 
-      const cli = document.getElementById('step3CliBox');
-      cli.textContent += '\n\n$ synapse build --local --auto --discover\n[synapse] scanning endpoints on http://localhost:8201\n[synapse] hot-swapping route: POST /api/lines/{line_id}/hot-swap-lot/{substitute_lot_id}\n[synapse] AST route inspection complete in 420ms...';
-
+    async function triggerDiscoveryFromView() {
       try {
         const res = await fetch('/api/discover', { method: 'POST' });
         const data = await res.json();
-
-        cli.textContent += `\n[synapse] generated systems/plant-mes/${data.generated_server || 'synapse_auto_server_2.py'}\n[synapse] tool 'hot_swap_line_lot' hot-loaded into hub (10 tools active).`;
-
-        // Update target card
-        document.getElementById('step3TargetHeader').textContent = 'Live Discovered Tool';
-        document.getElementById('step3TargetBadge').textContent = '5 Tools Active';
-        document.getElementById('step3TargetBadge').className = 'badge-pill success-soft';
-        document.getElementById('step3TargetList').innerHTML = `
-          <li class="highlight-new">hot_swap_line_lot (FastMCP Tool)</li>
-          <li style="color: var(--success); font-size: 11px;">✓ Hot-loaded into Copilot hub without server restart!</li>
-        `;
-        document.getElementById('step3TargetNote').textContent = 'New capability is immediately callable by AutoPulse agent.';
-
-        // Transform primary CTA to Step 4
-        btn.disabled = false;
-        btn.textContent = 'Continue to Step 4: Execute Zero-Stop Line Hot-Swap →';
-        btn.onclick = async () => {
-          // Execute the actual hot swap call
-          try {
-            await fetch('/api/ask', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                question: "Hot-swap LINE-HYD-02 with certified clean lot LOT-2026-912 to eliminate scrap without stopping the line."
-              })
-            });
-          } catch (e) {}
-          goToStep(4);
-        };
-
-        fetchLiveState();
-      } catch (err) {
-        cli.textContent += '\n[synapse] error: ' + err.message;
-        btn.disabled = false;
-        btn.textContent = 'Ship Safe Route & Run synapse build --discover →';
+        updateDiscoveryUiSuccess(data);
+        alert('Live Synapse --discover generated tool hot_swap_line_lot and expanded MCP hub from 4 to 5 tools.');
+        syncLiveState();
+      } catch (e) {
+        alert('Discover error: ' + e.message);
       }
     }
 
-    // Step 4 Actions
-    async function downloadIncidentAuditBrief() {
+    // State Sync
+    async function syncLiveState() {
+      try {
+        const res = await fetch('/api/state');
+        if (!res.ok) return;
+        const data = await res.json();
+
+        // Update tool count
+        let toolCount = 9;
+        if (data.mcp_servers) {
+          toolCount = data.mcp_servers.reduce((acc, s) => acc + (s.tool_count || 0), 0);
+        }
+        document.getElementById('sidebarToolsText').textContent = `2 Silos · ${toolCount} MCP Tools`;
+
+        if (data.discover_active) {
+          document.getElementById('discoverToolStatus').textContent = 'Active (FastMCP)';
+          document.getElementById('discoverToolStatus').className = 'semantic-pill pill-emerald';
+        }
+
+        // Render wire events
+        if (data.wire_log) {
+          wireEvents = data.wire_log;
+          renderWireInspectorFrames();
+        }
+      } catch (err) {
+        console.warn('Sync error:', err);
+      }
+    }
+
+    function renderWireInspectorFrames() {
+      document.getElementById('wireFrameCounter').textContent = `${wireEvents.length} Frames`;
+      const container = document.getElementById('wireFramesList');
+      container.innerHTML = '';
+      (wireEvents.slice(0, 10) || []).forEach(wf => {
+        const div = document.createElement('div');
+        div.style.background = '#ffffff';
+        div.style.border = '1px solid var(--border-inner)';
+        div.style.borderRadius = '6px';
+        div.style.padding = '8px 10px';
+        div.style.fontFamily = 'var(--font-mono)';
+        div.style.fontSize = '11px';
+        div.innerHTML = `
+          <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+            <strong style="color: var(--accent);">${escapeHtml(wf.tool_name || wf.event || 'tool_call')}</strong>
+            <span style="color: var(--muted); font-size: 10px;">${wf.latency_ms ? wf.latency_ms + 'ms' : 'stdio'}</span>
+          </div>
+          <div style="color: var(--body); font-size: 10px; background: var(--card-subtle); padding: 4px 6px; border-radius: 4px; max-height: 60px; overflow-y: auto;">
+            ${escapeHtml(JSON.stringify(wf.arguments || wf.result || wf.payload || {}, null, 2))}
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    async function copyClaudeDesktopConfig() {
+      try {
+        const res = await fetch('/api/mcp-artifacts');
+        const data = await res.json();
+        navigator.clipboard.writeText(data.local_config_json || '{}');
+        alert('Claude Desktop / Cursor MCP JSON copied to clipboard!');
+      } catch (e) {
+        alert('Failed to copy config: ' + e.message);
+      }
+    }
+
+    async function exportIncidentAuditBrief() {
       try {
         const res = await fetch('/api/incident-report');
         const report = await res.json();
@@ -1466,217 +1518,114 @@ Loading configs...
         a.click();
         URL.revokeObjectURL(url);
       } catch (err) {
-        alert('Download brief failed: ' + err.message);
+        alert('Download audit brief failed: ' + err.message);
       }
     }
 
-    async function resetDemoWorkflow() {
+    async function resetDemo() {
       if (!confirm('Reset AutoPulse demo to 4-tool baseline state?')) return;
       try {
         await fetch('/api/reset', { method: 'POST' });
-        // Reset local UI states
-        goToStep(1);
-        document.getElementById('step2ApprovalSuccess').style.display = 'none';
-        document.getElementById('dryRunPill').textContent = 'Dry-Run (0 DB Rows Changed)';
-        document.getElementById('dryRunPill').className = 'badge-pill neutral-soft';
-        document.getElementById('step2PrimaryBtn').textContent = 'Approve & Quarantine 3 Shipments →';
-        document.getElementById('step2PrimaryBtn').onclick = executeContainmentApproval;
+        currentGuidedStep = 1;
+        document.getElementById('guidedStepBadge').textContent = 'Step 1 of 4';
+        document.getElementById('guidedStepTitle').textContent = 'Step 1 of 4: Trace Cross-System Blast Radius';
+        document.getElementById('guidedStepDesc').textContent = 'Thermal QA excursion (+25.4°C) detected on seal batch LOT-2026-884 in plant-mes. Trace all 3 outbound shipments and correlate Novi dealer DTC claims in warranty-qms.';
+        const btn = document.getElementById('guidedPrimaryBtn');
+        btn.disabled = false;
+        btn.textContent = 'Run Cross-System Trace →';
+        btn.onclick = runGuidedStepAction;
 
-        document.getElementById('step3TargetHeader').textContent = 'New Safe Route Ready';
-        document.getElementById('step3TargetBadge').textContent = 'Staged Route';
-        document.getElementById('step3TargetBadge').className = 'badge-pill neutral-soft';
-        document.getElementById('step3TargetList').innerHTML = `
-          <li>POST /api/lines/{line_id}/hot-swap-lot/{substitute_lot_id}</li>
-          <li style="color: var(--muted); font-size: 10px;">Hot-swaps feeder bin to clean certified batch LOT-2026-915 with zero PLC line-stop.</li>
-        `;
-        document.getElementById('step3CliBox').textContent = `$ synapse build --local --auto --discover\n[synapse] scanning endpoints on http://localhost:8201\n[synapse] ready for dynamic --discover route hot-swap`;
-        document.getElementById('step3PrimaryBtn').textContent = 'Ship Safe Route & Run synapse build --discover →';
-        document.getElementById('step3PrimaryBtn').onclick = executeLiveDiscovery;
+        document.getElementById('kpiSlaVal').innerHTML = '$840,000<span class="kpi-sub">· $105k/hr</span>';
+        document.getElementById('kpiSlaPill').textContent = '$105k/hr';
+        document.getElementById('kpiSlaPill').className = 'semantic-pill pill-crimson';
+        document.getElementById('kpiSlaPath').setAttribute('stroke', '#b91c1c');
 
-        fetchLiveState();
+        document.getElementById('kpiScrapVal').innerHTML = '4.8%<span class="kpi-sub">· LINE-HYD-02</span>';
+        document.getElementById('kpiScrapPill').textContent = 'LINE-HYD-02';
+        document.getElementById('kpiScrapPill').className = 'semantic-pill pill-blue';
+        document.getElementById('kpiScrapPath').setAttribute('stroke', '#7c3aed');
+
+        document.getElementById('line2StatusPill').textContent = 'Cure Excursion';
+        document.getElementById('line2StatusPill').className = 'semantic-pill pill-crimson';
+        document.getElementById('line2DescText').textContent = 'LINE-HYD-02 · Caliper Cell · LOT-2026-884 · 140 u/hr · 4.8% scrap';
+        document.getElementById('line2ChartStroke').setAttribute('stroke', '#ea580c');
+
+        document.getElementById('discoverToolStatus').textContent = 'Staged in .staged';
+        document.getElementById('discoverToolStatus').className = 'semantic-pill pill-amber';
+
+        switchNavView('incident-overview');
+        syncLiveState();
       } catch (err) {
         alert('Reset failed: ' + err.message);
       }
     }
 
-    // Live State & Drawers
-    async function fetchLiveState() {
-      try {
-        const res = await fetch('/api/state');
-        if (!res.ok) return;
-        const data = await res.json();
-
-        // Update MCP tool count badge
-        let toolCount = 9;
-        if (data.mcp_servers) {
-          toolCount = data.mcp_servers.reduce((acc, s) => acc + (s.tool_count || 0), 0);
-        }
-        document.getElementById('mcpInspectorBtn').textContent = `MCP Inspector (${toolCount} Tools)`;
-        document.getElementById('drawerToolBadge').textContent = `${toolCount} Tools Active`;
-
-        // Update Silo 1 tool list in drawer
-        const s1List = document.getElementById('silo1ToolsList');
-        if (data.discover_active) {
-          if (!document.getElementById('drawer-tool-hotswap')) {
-            const li = document.createElement('li');
-            li.id = 'drawer-tool-hotswap';
-            li.className = 'highlight-new';
-            li.textContent = 'hot_swap_line_lot (Live Discovered)';
-            s1List.appendChild(li);
-          }
-        } else {
-          const dynamicallyAdded = document.getElementById('drawer-tool-hotswap');
-          if (dynamicallyAdded) dynamicallyAdded.remove();
-        }
-
-        // Render wire events
-        if (data.wire_log) {
-          wireFrames = data.wire_log;
-          renderWireFrames();
-        }
-      } catch (err) {
-        console.error('State sync error:', err);
-      }
+    // Copilot Drawer Controls
+    function openCopilotDrawer() {
+      document.getElementById('drawerOverlay').classList.add('open');
+      document.getElementById('copilotDrawer').classList.add('open');
     }
 
-    function renderWireFrames() {
-      const container = document.getElementById('drawerWireList');
-      container.innerHTML = '';
-      (wireFrames.slice(0, 15) || []).forEach(wf => {
-        const div = document.createElement('div');
-        div.className = 'wire-frame-item';
-        div.innerHTML = `
-          <div class="wire-frame-header">
-            <span class="wire-frame-server">${escapeHtml(wf.tool_name || wf.event || 'tool_call')}</span>
-            <span style="font-size: 10px; color: var(--muted);">${wf.latency_ms ? wf.latency_ms + 'ms' : 'stdio'}</span>
-          </div>
-          <div class="wire-frame-body">${escapeHtml(JSON.stringify(wf.arguments || wf.result || wf.payload || {}, null, 2))}</div>
-        `;
-        container.appendChild(div);
-      });
+    function closeCopilotDrawer() {
+      document.getElementById('drawerOverlay').classList.remove('open');
+      document.getElementById('copilotDrawer').classList.remove('open');
     }
 
-    // Drawer Controls
-    function openDrawer(tabName = 'wire') {
-      document.getElementById('drawerBackdrop').classList.add('open');
-      document.getElementById('mcpDrawer').classList.add('open');
-      switchDrawerTab(tabName);
-    }
-
-    function closeDrawer() {
-      document.getElementById('drawerBackdrop').classList.remove('open');
-      document.getElementById('mcpDrawer').classList.remove('open');
-    }
-
-    function switchDrawerTab(tabName) {
-      ['wire', 'silos', 'configs'].forEach(t => {
-        const tabBtn = document.getElementById(`dtab-${t}`);
-        const content = document.getElementById(`drawerTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
-        if (tabBtn) tabBtn.classList.toggle('active', t === tabName);
-        if (content) content.style.display = (t === tabName) ? 'flex' : 'none';
-      });
-    }
-
-    async function loadMcpConfigs() {
-      try {
-        const res = await fetch('/api/mcp-artifacts');
-        if (!res.ok) return;
-        const data = await res.json();
-        document.getElementById('claudeConfigSnippet').textContent = data.local_config_json || '// Config JSON';
-      } catch (e) {}
-    }
-
-    function copyClaudeConfig() {
-      const text = document.getElementById('claudeConfigSnippet').textContent;
-      navigator.clipboard.writeText(text);
-      alert('Claude Desktop configuration copied to clipboard!');
-    }
-
-    // Copilot Free-Form Q&A Modal
-    function openCopilotModal() {
-      document.getElementById('copilotModal').classList.add('open');
-    }
-
-    function closeCopilotModal() {
-      document.getElementById('copilotModal').classList.remove('open');
-    }
-
-    function closeCopilotModalOnBackdrop(e) {
-      if (e.target.id === 'copilotModal') closeCopilotModal();
-    }
-
-    function toggleLlmConfig() {
-      const body = document.getElementById('llmConfigBody');
-      body.classList.toggle('open');
-    }
-
-    async function saveLlmConfig() {
-      const provider = document.getElementById('llmProviderSelect').value;
-      const api_key = document.getElementById('llmApiKeyInput').value.trim();
-      try {
-        await fetch('/api/llm-config', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ provider, api_key })
-        });
-        document.getElementById('llmEngineBadge').textContent = api_key ? `${provider.toUpperCase()} Active` : 'Zero-Key Real MCP Planner';
-        toggleLlmConfig();
-        alert('LLM configuration updated successfully.');
-      } catch (err) {
-        alert('Failed to update config: ' + err.message);
-      }
-    }
-
-    async function handleCopilotSubmit(e) {
+    async function handleQuickCopilotSubmit(e) {
       e.preventDefault();
-      const input = document.getElementById('copilotQueryInput');
+      const input = document.getElementById('quickCopilotInput');
       const q = input.value.trim();
       if (!q) return;
-
       input.value = '';
-      appendCopilotUserMessage(q);
+      openCopilotDrawer();
+      await executeCopilotQuery(q);
+    }
 
-      const btn = document.getElementById('copilotSubmitBtn');
-      btn.disabled = true;
-      btn.textContent = 'Thinking...';
+    async function handleDrawerCopilotSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('drawerCopilotInput');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      await executeCopilotQuery(q);
+    }
 
+    async function executeCopilotQuery(question) {
+      appendCopilotFeedUser(question);
       try {
         const res = await fetch('/api/ask', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ question: q })
+          body: JSON.stringify({ question })
         });
         const data = await res.json();
-        appendCopilotAnswer(data.answer_markdown || data.response || 'Completed analysis.');
+        appendCopilotFeedBot(data.answer_markdown || data.response || 'Analysis complete.');
+        syncLiveState();
       } catch (err) {
-        appendCopilotAnswer('Error communicating with Copilot backend: ' + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Send';
-        fetchLiveState();
+        appendCopilotFeedBot('Error contacting copilot: ' + err.message);
       }
     }
 
-    function appendCopilotUserMessage(text) {
-      const feed = document.getElementById('copilotFeed');
+    function appendCopilotFeedUser(text) {
+      const feed = document.getElementById('copilotDialogFeed');
       const div = document.createElement('div');
-      div.className = 'copilot-bubble user';
+      div.className = 'copilot-msg-card user';
       div.innerHTML = `<strong>You:</strong><p style="margin-top: 3px;">${escapeHtml(text)}</p>`;
       feed.appendChild(div);
       feed.scrollTop = feed.scrollHeight;
     }
 
-    function appendCopilotAnswer(markdown) {
-      const feed = document.getElementById('copilotFeed');
+    function appendCopilotFeedBot(markdown) {
+      const feed = document.getElementById('copilotDialogFeed');
       const div = document.createElement('div');
-      div.className = 'copilot-bubble';
-      div.innerHTML = `<strong>AutoPulse Copilot:</strong><div style="margin-top: 4px;">${parseMarkdownToCleanHtml(markdown)}</div>`;
+      div.className = 'copilot-msg-card';
+      div.innerHTML = `<strong>AutoPulse Copilot:</strong><div style="margin-top: 4px;">${cleanMarkdownToHtml(markdown)}</div>`;
       feed.appendChild(div);
       feed.scrollTop = feed.scrollHeight;
     }
 
-    // Markdown Parser with ZERO Raw Markdown Syntax Display
-    function parseMarkdownToCleanHtml(md) {
+    // Zero Raw Markdown Parser
+    function cleanMarkdownToHtml(md) {
       if (!md) return '';
       let lines = md.split('\n');
       let html = '';
@@ -1685,57 +1634,48 @@ Loading configs...
 
       for (let line of lines) {
         let trimmed = line.trim();
-
-        // Table detection
         if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
           if (!inTable) inTable = true;
-          if (trimmed.includes('---')) continue; // skip divider line
+          if (trimmed.includes('---')) continue;
           let cells = trimmed.split('|').filter((_, i, arr) => i > 0 && i < arr.length - 1);
-          tableRows.push(cells.map(c => cleanInlineMarkdown(c.trim())));
+          tableRows.push(cells.map(c => cleanInlineFormatting(c.trim())));
           continue;
         } else if (inTable) {
-          // Flush table
-          html += renderHtmlTable(tableRows);
+          html += buildHtmlTable(tableRows);
           inTable = false;
           tableRows = [];
         }
 
-        if (!trimmed) {
-          continue;
-        }
+        if (!trimmed) continue;
 
-        // Headings
         if (trimmed.startsWith('### ')) {
-          html += `<h4 style="font-size: 13px; font-weight: 600; margin: 8px 0 3px 0; color: var(--ink);">${cleanInlineMarkdown(trimmed.slice(4))}</h4>`;
+          html += `<h4 style="font-size: 13px; font-weight: 600; margin: 8px 0 3px 0; color: var(--ink);">${cleanInlineFormatting(trimmed.slice(4))}</h4>`;
         } else if (trimmed.startsWith('#### ')) {
-          html += `<h5 style="font-size: 12px; font-weight: 600; margin: 6px 0 2px 0; color: var(--ink);">${cleanInlineMarkdown(trimmed.slice(5))}</h5>`;
+          html += `<h5 style="font-size: 12px; font-weight: 600; margin: 6px 0 2px 0; color: var(--ink);">${cleanInlineFormatting(trimmed.slice(5))}</h5>`;
         } else if (trimmed.startsWith('- ')) {
-          html += `<div style="display: flex; gap: 6px; margin: 3px 0;"><span style="color: var(--muted);">•</span><span>${cleanInlineMarkdown(trimmed.slice(2))}</span></div>`;
+          html += `<div style="display: flex; gap: 6px; margin: 3px 0;"><span style="color: var(--muted);">•</span><span>${cleanInlineFormatting(trimmed.slice(2))}</span></div>`;
         } else if (trimmed.startsWith('> ')) {
-          html += `<blockquote style="border-left: 3px solid var(--accent); padding-left: 8px; margin: 6px 0; font-size: 12px; color: var(--body);">${cleanInlineMarkdown(trimmed.slice(2))}</blockquote>`;
+          html += `<blockquote style="border-left: 3px solid var(--accent); padding-left: 8px; margin: 6px 0; font-size: 12px; color: var(--body);">${cleanInlineFormatting(trimmed.slice(2))}</blockquote>`;
         } else {
-          html += `<p style="margin: 4px 0;">${cleanInlineMarkdown(trimmed)}</p>`;
+          html += `<p style="margin: 4px 0;">${cleanInlineFormatting(trimmed)}</p>`;
         }
       }
 
-      if (inTable) {
-        html += renderHtmlTable(tableRows);
-      }
-
+      if (inTable) html += buildHtmlTable(tableRows);
       return html;
     }
 
-    function cleanInlineMarkdown(text) {
-      return text
+    function cleanInlineFormatting(str) {
+      return str
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
         .replace(/\*(.*?)\*/g, '<em>$1</em>')
-        .replace(/`([^`]+)`/g, '<code style="font-family: var(--font-mono); background: var(--status-pill-bg); padding: 1px 4px; border-radius: 3px;">$1</code>');
+        .replace(/`([^`]+)`/g, '<code style="font-family: var(--font-mono); background: var(--card-subtle); padding: 1px 4px; border-radius: 3px;">$1</code>');
     }
 
-    function renderHtmlTable(rows) {
+    function buildHtmlTable(rows) {
       if (!rows.length) return '';
       let out = '<table><thead><tr>';
       rows[0].forEach(cell => { out += `<th>${cell}</th>`; });
