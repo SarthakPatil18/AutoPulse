@@ -1,1394 +1,1352 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AutoPulse — Cross-System Automotive Recall & Line-Stop Copilot (Synapse MCP)</title>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AutoPulse | Dual-Silo Manufacturing Copilot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-0: #070b12;
-      --bg-1: #0c121e;
-      --bg-2: #111a2b;
-      --bg-3: #172338;
-      --border: #1f2f4a;
-      --border-bright: #2e4770;
-      --text-0: #f1f5f9;
-      --text-1: #cbd5e1;
-      --text-2: #8fa3bf;
-      --cyan: #22d3ee;
-      --cyan-dim: rgba(34, 211, 238, 0.13);
-      --amber: #f59e0b;
-      --amber-dim: rgba(245, 158, 11, 0.14);
-      --emerald: #10b981;
-      --emerald-dim: rgba(16, 185, 129, 0.14);
-      --crimson: #ef4444;
-      --crimson-dim: rgba(239, 68, 68, 0.15);
-      --violet: #38bdf8;
-      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      --primary: #f54e00;
+      --primary-hover: #d44300;
+      --canvas: #f7f7f4;
+      --canvas-soft: #fafaf7;
+      --surface-card: #ffffff;
+      --surface-strong: #e6e5e0;
+      --ink: #26251e;
+      --body: #5a5852;
+      --muted: #807d72;
+      --border: #e6e5e0;
+      --border-subtle: #eeede8;
+
+      --timeline-thinking: #dfa88f;
+      --timeline-grep: #9fc9a2;
+      --timeline-read: #9fbbe0;
+      --timeline-edit: #c0a8dd;
+      --timeline-done: #c08532;
+
+      --semantic-error: #cf2d56;
+      --semantic-success: #1f8a65;
+      --semantic-warning: #c08532;
+
+      --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      height: 100%;
-      background: var(--bg-0);
-      color: var(--text-0);
-      font-family: var(--sans);
-      font-size: 14px;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: 13px;
       line-height: 1.5;
-      overflow: hidden;
-    }
-
-    .app-shell {
-      display: grid;
-      grid-template-rows: 58px 44px 1fr;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      padding: 0;
+      margin: 0;
       height: 100vh;
-      width: 100vw;
-    }
-
-    /* Header */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 18px;
-      background: linear-gradient(180deg, #0e1625 0%, #0a101b 100%);
-      border-bottom: 1px solid var(--border);
-      gap: 12px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-    }
-    .brand-mark {
-      width: 32px;
-      height: 32px;
-      border-radius: 7px;
-      background: linear-gradient(135deg, #0ea5e9 0%, #22d3ee 100%);
-      display: grid;
-      place-items: center;
-      color: #041019;
-      font-weight: 900;
-      font-family: var(--mono);
-      font-size: 14px;
-      box-shadow: 0 0 18px rgba(34, 211, 238, 0.28);
-    }
-    .brand-title {
-      font-weight: 700;
-      font-size: 15px;
-      letter-spacing: -0.01em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .track-tag {
-      font-family: var(--mono);
-      font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 4px;
-      background: rgba(34, 211, 238, 0.12);
-      border: 1px solid rgba(34, 211, 238, 0.35);
-      color: var(--cyan);
-      font-weight: 600;
-    }
-    .brand-sub {
-      font-size: 11.5px;
-      color: var(--text-2);
-    }
-
-    .status-cluster {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 6px;
-      background: var(--bg-2);
-      border: 1px solid var(--border);
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--text-1);
-    }
-    .pill.clickable { cursor: pointer; transition: border-color 0.15s, background 0.15s; }
-    .pill.clickable:hover { border-color: var(--cyan); background: var(--bg-3); }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); }
-    .dot.amber { background: var(--amber); }
-    .dot.cyan { background: var(--cyan); }
-    .dot.crimson { background: var(--crimson); box-shadow: 0 0 8px var(--crimson); }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 6px;
-      border: 1px solid var(--border-bright);
-      background: var(--bg-2);
-      color: var(--text-0);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .btn:hover:not(:disabled) { background: var(--bg-3); border-color: var(--cyan); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary {
-      background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
-      border-color: #22d3ee;
-      color: #03111a;
-      font-weight: 700;
-    }
-    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
-    .btn-emerald {
-      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-      border-color: #34d399;
-      color: #021a11;
-      font-weight: 700;
-    }
-    .btn-amber {
-      background: rgba(245, 158, 11, 0.16);
-      border-color: var(--amber);
-      color: #fbbf24;
-    }
-
-    /* Navigation Tabs */
-    .navstrip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 18px;
-      background: var(--bg-1);
-      border-bottom: 1px solid var(--border);
-    }
-    .tabs {
-      display: flex;
-      gap: 4px;
-      height: 100%;
-    }
-    .tab {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 0 14px;
-      height: 100%;
-      border: none;
-      background: transparent;
-      color: var(--text-2);
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
-      transition: all 0.15s;
-    }
-    .tab:hover { color: var(--text-0); }
-    .tab.active {
-      color: var(--cyan);
-      border-bottom-color: var(--cyan);
-      background: rgba(34, 211, 238, 0.05);
-    }
-    .tab-badge {
-      font-family: var(--mono);
-      font-size: 10.5px;
-      padding: 1px 6px;
-      border-radius: 99px;
-      background: var(--bg-3);
-      color: var(--text-1);
-    }
-
-    /* Main Split Layout */
-    .workspace {
-      display: grid;
-      grid-template-columns: 1fr 390px;
-      height: 100%;
-      overflow: hidden;
-    }
-    .main-pane {
-      height: 100%;
-      overflow-y: auto;
       display: flex;
       flex-direction: column;
+      overflow: hidden;
     }
-    .view { display: none; flex: 1; flex-direction: column; height: 100%; }
-    .view.active { display: flex; }
 
-    /* Guided Runbook Strip */
-    .runbook-bar {
-      padding: 12px 18px;
-      background: rgba(17, 26, 43, 0.78);
+    /* Utilitarian Navigation Bar */
+    header.masthead {
+      background: var(--canvas-soft);
       border-bottom: 1px solid var(--border);
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 48px;
+      flex-shrink: 0;
     }
-    .runbook-header {
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      background: var(--primary);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 11px;
+      padding: 2px 7px;
+      letter-spacing: 0.05em;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-subtitle {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      border-left: 1px solid var(--border);
+      padding-left: 8px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--body);
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--semantic-success);
+    }
+    .status-dot.pulse {
+      animation: pulse-dot 1.8s infinite ease-in-out;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* Layout Bento Strip */
+    .bento-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .bento-cell {
+      background: var(--surface-card);
+      padding: 8px 14px;
+    }
+
+    .bento-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 2px;
+    }
+
+    .bento-value {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .bento-sub {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--body);
+    }
+
+    /* Main Workspace Layout */
+    .workspace-layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 310px 1fr 340px;
+      background: var(--border);
+      gap: 1px;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* Left Sidebar: Controls & Silo Topologies */
+    .left-col {
+      background: var(--canvas-soft);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .section-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--canvas);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
-      font-size: 11.5px;
-      color: var(--text-2);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      font-family: var(--mono);
     }
-    .runbook-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+
+    .step-list {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-    .step-card {
-      text-align: left;
-      padding: 9px 11px;
-      border-radius: 7px;
-      background: var(--bg-1);
+
+    .preset-card {
+      background: var(--surface-card);
       border: 1px solid var(--border);
+      padding: 9px 11px;
       cursor: pointer;
-      transition: all 0.15s;
-      color: var(--text-0);
+      transition: border-color 0.15s, background-color 0.15s;
     }
-    .step-card:hover {
-      border-color: var(--cyan);
-      background: var(--bg-2);
-      transform: translateY(-1px);
+
+    .preset-card:hover {
+      border-color: var(--ink);
+      background: #ffffff;
     }
-    .step-card.done { border-color: rgba(16, 185, 129, 0.55); }
-    .step-num {
-      font-family: var(--mono);
-      font-size: 10.5px;
-      color: var(--cyan);
-      font-weight: 700;
+
+    .preset-card.active {
+      border-color: var(--primary);
+      background: var(--canvas-soft);
+    }
+
+    .preset-card-title {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: -0.01em;
+      color: var(--ink);
       display: flex;
       justify-content: space-between;
-      margin-bottom: 3px;
+      align-items: center;
     }
-    .step-title {
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 2px;
-    }
-    .step-desc {
+
+    .preset-card-desc {
       font-size: 11px;
-      color: var(--text-2);
+      color: var(--body);
+      margin-top: 3px;
       line-height: 1.35;
     }
 
-    /* Chat Stream */
-    .chat-stream {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .msg {
-      border-radius: 9px;
-      padding: 14px 16px;
-      border: 1px solid var(--border);
-      background: var(--bg-1);
-    }
-    .msg.user {
-      background: rgba(14, 165, 233, 0.09);
-      border-color: rgba(34, 211, 238, 0.3);
-      align-self: flex-end;
-      max-width: 86%;
-    }
-    .msg.assistant {
-      background: var(--bg-1);
-      border-color: var(--border-bright);
-    }
-    .msg-meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 9px;
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--text-2);
-    }
-    .sys-chip {
-      padding: 1px 7px;
-      border-radius: 4px;
-      font-family: var(--mono);
-      font-size: 10.5px;
-      font-weight: 700;
-    }
-    .sys-chip.mes { background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(34,211,238,0.35); }
-    .sys-chip.qms { background: var(--amber-dim); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
-    .sys-chip.custom { background: var(--emerald-dim); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
-
-    .tool-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 11px;
-      padding-bottom: 10px;
-      border-bottom: 1px dashed var(--border);
-    }
-    .tool-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 8px;
-      border-radius: 5px;
-      background: var(--bg-2);
-      border: 1px solid var(--border);
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--text-1);
-    }
-
-    /* Markdown inside Assistant */
-    .md-body h3 { font-size: 15px; margin-bottom: 8px; color: #f8fafc; }
-    .md-body h4 { font-size: 13px; margin: 12px 0 6px; color: var(--cyan); font-family: var(--mono); }
-    .md-body p { margin-bottom: 8px; color: var(--text-1); }
-    .md-body ul, .md-body ol { padding-left: 18px; margin-bottom: 8px; color: var(--text-1); }
-    .md-body li { margin-bottom: 4px; }
-    .md-body code {
-      font-family: var(--mono);
-      font-size: 11.5px;
+    .badge-index {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--surface-strong);
       padding: 1px 5px;
-      border-radius: 4px;
-      background: var(--bg-2);
-      border: 1px solid var(--border);
-      color: #e2e8f0;
-    }
-    .md-body blockquote {
-      margin: 10px 0;
-      padding: 9px 12px;
-      border-left: 3px solid var(--crimson);
-      background: var(--crimson-dim);
-      border-radius: 0 6px 6px 0;
-      color: #fecaca;
-      font-size: 12.5px;
-    }
-    .md-table-wrap { overflow-x: auto; margin: 10px 0; }
-    .md-body table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-      background: var(--bg-0);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      overflow: hidden;
-    }
-    .md-body th {
-      background: var(--bg-2);
-      color: var(--text-1);
-      font-family: var(--mono);
-      font-size: 11px;
-      text-align: left;
-      padding: 7px 10px;
-      border-bottom: 1px solid var(--border);
-    }
-    .md-body td {
-      padding: 7px 10px;
-      border-bottom: 1px solid rgba(31, 47, 74, 0.6);
-      color: var(--text-1);
     }
 
-    /* Human Confirmation Gate Card */
-    .approval-card {
-      margin-top: 12px;
-      padding: 13px 15px;
-      border-radius: 8px;
-      background: linear-gradient(180deg, rgba(245, 158, 11, 0.12) 0%, rgba(17, 26, 43, 0.95) 100%);
-      border: 1px solid var(--amber);
-    }
-    .approval-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      font-family: var(--mono);
-      font-size: 12px;
-      color: #fbbf24;
-      font-weight: 700;
-    }
-    .approval-metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 9px 0 11px;
-    }
-    .metric-mini {
-      background: var(--bg-0);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 7px 10px;
-    }
-    .metric-mini .lbl { font-size: 10.5px; color: var(--text-2); font-family: var(--mono); }
-    .metric-mini .val { font-size: 14px; font-weight: 700; font-family: var(--mono); color: var(--text-0); }
-
-    /* Chat Input Bar */
-    .composer {
-      padding: 12px 18px;
-      background: var(--bg-1);
-      border-top: 1px solid var(--border);
-      display: flex;
-      gap: 10px;
-    }
-    .composer input {
-      flex: 1;
-      background: var(--bg-0);
-      border: 1px solid var(--border-bright);
-      border-radius: 7px;
-      padding: 10px 13px;
-      color: var(--text-0);
-      font-size: 13.5px;
-      outline: none;
-    }
-    .composer input:focus { border-color: var(--cyan); }
-
-    /* Right Wire Inspector Rail */
-    .wire-rail {
-      background: #080d17;
-      border-left: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      overflow: hidden;
-    }
-    .wire-header {
-      padding: 11px 14px;
-      background: var(--bg-1);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-family: var(--mono);
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--cyan);
-    }
-    .wire-list {
-      flex: 1;
-      overflow-y: auto;
+    .silo-list {
       padding: 10px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
-    .wire-item {
-      background: var(--bg-1);
+
+    .silo-card {
+      background: var(--surface-card);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 10px;
-      font-family: var(--mono);
-      font-size: 11px;
-      cursor: pointer;
+      padding: 10px 12px;
     }
-    .wire-item:hover { border-color: var(--border-bright); }
-    .wire-top {
+
+    .silo-header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: baseline;
       margin-bottom: 4px;
     }
-    .wire-payload {
-      display: none;
-      margin-top: 7px;
-      padding: 7px;
-      background: var(--bg-0);
-      border-radius: 4px;
-      border: 1px solid var(--border);
-      white-space: pre-wrap;
-      word-break: break-all;
-      font-size: 10.5px;
-      color: #93c5fd;
-      max-height: 220px;
-      overflow-y: auto;
-    }
-    .wire-item.open .wire-payload { display: block; }
 
-    /* Sections inside other tabs */
-    .pad-view {
-      padding: 18px;
-      overflow-y: auto;
+    .silo-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .silo-port {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .silo-tools {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--body);
+      list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 3px;
+      margin-top: 6px;
+      border-top: 1px dashed var(--border);
+      padding-top: 6px;
     }
-    .panel {
-      background: var(--bg-1);
+
+    .silo-tools li {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .silo-tools li::before {
+      content: "•";
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .silo-tools li.new-tool {
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    /* Center Feed: Chat, Execution, & Wire Logs */
+    .center-col {
+      background: var(--canvas);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .feed-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .message {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: 100%;
+    }
+
+    .message-meta {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .message-bubble {
+      background: var(--surface-card);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 16px;
+      padding: 12px 16px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink);
     }
-    .panel-title {
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 10px;
+
+    .message.user .message-bubble {
+      background: #ffffff;
+      border-color: var(--ink);
+      font-weight: 500;
+    }
+
+    .message.copilot .message-bubble {
+      background: var(--surface-card);
+    }
+
+    /* Pastelled Stage Pills */
+    .stage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink);
+      border-radius: 2px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stage-pill.thinking { background: var(--timeline-thinking); color: #3d1c06; }
+    .stage-pill.grep     { background: var(--timeline-grep);     color: #123815; }
+    .stage-pill.read     { background: var(--timeline-read);     color: #0d2948; }
+    .stage-pill.edit     { background: var(--timeline-edit);     color: #31164d; }
+    .stage-pill.done     { background: var(--timeline-done);     color: #3b2204; }
+
+    /* Tables in Copilot responses */
+    .data-table-wrapper {
+      margin: 10px 0;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      background: #ffffff;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-align: left;
+    }
+
+    table.data-table th {
+      background: var(--canvas-soft);
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    table.data-table td {
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--body);
+    }
+
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.data-table tr:hover td {
+      background: var(--canvas-soft);
+    }
+
+    /* Featured Inversion: Confirmation Gate Card */
+    .inverted-gate-card {
+      background: var(--ink);
+      color: #fafaf7;
+      border: 1px solid #000000;
+      padding: 16px 18px;
+      margin: 10px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .inverted-gate-card .gate-header {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--timeline-thinking);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #3c3a33;
+      padding-bottom: 8px;
+    }
+
+    .inverted-gate-card .gate-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .inverted-gate-card .gate-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 4px 0;
+    }
+
+    .inverted-gate-card .gate-metric-box {
+      background: #1e1e17;
+      border: 1px solid #3c3a33;
+      padding: 8px 10px;
+    }
+
+    .inverted-gate-card .gate-metric-box.highlight {
+      border-color: var(--timeline-grep);
+    }
+
+    .inverted-gate-card .gate-metric-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #9c998e;
+      text-transform: uppercase;
+    }
+
+    .inverted-gate-card .gate-metric-val {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    .inverted-gate-card .gate-metric-val.savings {
+      color: #a8f0b0;
+    }
+
+    .inverted-gate-card .gate-desc {
+      font-size: 12px;
+      color: #cdc9be;
+      line-height: 1.4;
+    }
+
+    .inverted-gate-card .gate-actions {
+      display: flex;
+      gap: 10px;
+      padding-top: 6px;
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 6px 12px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-card);
+      color: var(--ink);
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--surface-strong);
+      border-color: var(--muted);
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn.primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn.dark {
+      background: #ffffff;
+      color: var(--ink);
+      border-color: #ffffff;
+      font-weight: 600;
+    }
+
+    .btn.dark:hover {
+      background: #eeede8;
+    }
+
+    .btn.danger {
+      background: transparent;
+      color: #f78da7;
+      border-color: #5c202a;
+    }
+
+    .btn.danger:hover {
+      background: #3d151c;
+      color: #ffffff;
+    }
+
+    /* Input Bar */
+    .input-bar-container {
+      background: var(--canvas-soft);
+      border-top: 1px solid var(--border);
+      padding: 10px 18px;
+    }
+
+    .input-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-field {
+      flex: 1;
+      font-family: var(--font-display);
+      font-size: 13px;
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .input-field:focus {
+      border-color: var(--ink);
+    }
+
+    /* Right Column: Synapse Terminal & Wire Stream */
+    .right-col {
+      background: var(--canvas-soft);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Terminal Inversion */
+    .terminal-container {
+      background: var(--ink);
+      color: #e6e5e0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.45;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .terminal-header {
+      background: #1e1e17;
+      padding: 7px 12px;
+      border-bottom: 1px solid #3c3a33;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      color: #a8a499;
+      text-transform: uppercase;
+    }
+
+    .terminal-output {
+      padding: 10px 12px;
+      overflow-y: auto;
+      flex: 1;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .terminal-prompt {
+      color: var(--timeline-grep);
+    }
+
+    .terminal-highlight {
+      color: var(--timeline-thinking);
+    }
+
+    /* Wire Stream (JSON/Tool Call frames) */
+    .wire-container {
+      height: 240px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-card);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .wire-header {
+      padding: 7px 12px;
+      background: var(--canvas);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .terminal-box {
-      background: #04070d;
-      border: 1px solid var(--border-bright);
-      border-radius: 7px;
-      padding: 13px;
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: #a7f3d0;
-      white-space: pre-wrap;
-      max-height: 280px;
+
+    .wire-list {
+      flex: 1;
       overflow-y: auto;
-      line-height: 1.45;
+      padding: 8px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 
-    .twin-card {
-      background: var(--bg-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
+    .wire-entry {
+      background: var(--canvas-soft);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 8px;
     }
-    .twin-card.risk { border-color: var(--crimson); background: rgba(239, 68, 68, 0.08); }
-    .twin-card.ok { border-color: rgba(16, 185, 129, 0.45); }
 
-    /* Modal */
-    .modal-backdrop {
+    .wire-entry-header {
+      display: flex;
+      justify-content: space-between;
+      color: var(--ink);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .wire-entry-tool {
+      color: var(--primary);
+    }
+
+    .wire-entry-body {
+      font-size: 10px;
+      color: var(--body);
+      max-height: 50px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Modal / Audit Viewer Overlay */
+    .modal-overlay {
       display: none;
       position: fixed;
-      inset: 0;
-      background: rgba(3, 7, 15, 0.78);
-      z-index: 100;
-      place-items: center;
-    }
-    .modal-backdrop.open { display: grid; }
-    .modal {
-      width: 460px;
-      max-width: 92vw;
-      background: var(--bg-1);
-      border: 1px solid var(--border-bright);
-      border-radius: 10px;
-      padding: 18px;
-    }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 12px; color: var(--text-1); margin-bottom: 5px; font-family: var(--mono); }
-    .field select, .field input {
-      width: 100%;
-      padding: 8px 10px;
-      background: var(--bg-0);
-      border: 1px solid var(--border-bright);
-      border-radius: 6px;
-      color: var(--text-0);
-      font-family: var(--mono);
-      font-size: 12.5px;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(38, 37, 30, 0.6);
+      backdrop-filter: blur(2px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
     }
 
-    @media (max-width: 1120px) {
-      .workspace { grid-template-columns: 1fr; }
-      .wire-rail { display: none; }
-      .runbook-grid { grid-template-columns: 1fr 1fr; }
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-window {
+      background: var(--surface-card);
+      border: 1px solid var(--ink);
+      width: 720px;
+      max-width: 90vw;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      background: var(--canvas-soft);
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .modal-content {
+      padding: 16px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      color: var(--ink);
+      background: var(--canvas-soft);
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Top Header -->
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark">AP</div>
-        <div>
-          <div class="brand-title">
-            AutoPulse
-            <span class="track-tag">2nd Brain Labs × Geek Room · Track 3</span>
-          </div>
-          <div class="brand-sub">Cross-System Automotive Lot-Traceability &amp; Recall Copilot · Built on Synapse CLI MCP</div>
-        </div>
-      </div>
 
-      <div class="status-cluster">
-        <div class="pill" id="mesPill">
-          <span class="dot cyan" id="mesDot"></span>
-          <span id="mesStatusText">MES MCP: 4 tools</span>
-        </div>
-        <div class="pill">
-          <span class="dot amber"></span>
-          <span id="qmsStatusText">QMS MCP: 4 Auto + 1 Custom</span>
-        </div>
-        <div class="pill clickable" onclick="openLLMModal()" title="Configure Cloud LLM Key or Zero-Key Real MCP Mode">
-          <span class="dot" id="llmDot"></span>
-          <span id="llmStatusText">Engine: Real MCP Planner</span>
-          <span style="color:var(--cyan)">⚙</span>
-        </div>
-        <button class="btn btn-amber" onclick="exportIncidentReport()" id="exportReportBtn" title="Export NHTSA / Executive Containment Audit Brief (.md)">📄 Export Incident Audit Brief (.md)</button>
-        <button class="btn" onclick="resetDemo()" id="resetBtn" title="Reset SQLite DBs & restore 4-tool baseline">↺ Reset Demo</button>
-      </div>
-    </header>
-
-    <!-- Navigation Tabs -->
-    <nav class="navstrip">
-      <div class="tabs">
-        <button class="tab active" data-tab="copilot" onclick="switchTab('copilot')">
-          ⚡ Cross-System Copilot
-        </button>
-        <button class="tab" data-tab="discover" onclick="switchTab('discover')">
-          🔬 Live <code>synapse build --discover</code>
-          <span class="tab-badge" id="discoverBadge">4 → 5 Tools</span>
-        </button>
-        <button class="tab" data-tab="twin" onclick="switchTab('twin')">
-          🏭 Shop-Floor &amp; QMS Twin
-          <span class="tab-badge" id="twinRiskBadge">1 Line At Risk</span>
-        </button>
-        <button class="tab" data-tab="governance" onclick="switchTab('governance')">
-          🛡️ Least-Privilege &amp; MCP Configs
-        </button>
-      </div>
-      <div style="font-family:var(--mono); font-size:11px; color:var(--text-2);">
-        Zero Legacy Code Rewrites · Real MCP <code>stdio</code> JSON-RPC 2.0
-      </div>
-    </nav>
-
-    <!-- Main Workspace + Wire Rail -->
-    <div class="workspace">
-      <main class="main-pane">
-        <!-- VIEW 1: COPILOT -->
-        <section class="view active" id="view-copilot">
-          <div class="runbook-bar">
-            <div class="runbook-header">
-              <span>🎯 Guided Judge Walkthrough (2 Cross-System Questions + Live Synapse Discovery + Guarded Action)</span>
-              <span id="activeToolsCounter">Total Active MCP Tools: 9</span>
-            </div>
-            <div class="runbook-grid">
-              <button class="step-card" id="stepCard1" onclick="runPresetStep(1)">
-                <div class="step-num"><span>STEP 01 · MES × QMS</span><span>Q1</span></div>
-                <div class="step-title">Trace Blast Radius &amp; Claims</div>
-                <div class="step-desc">Join Hyderabad lot <code>LOT-2026-884</code> shipments with Novi dealer DTC claims &amp; SLA risk.</div>
-              </button>
-              <button class="step-card" id="stepCard2" onclick="runPresetStep(2)">
-                <div class="step-num"><span>STEP 02 · AUTO + CUSTOM</span><span>Q2</span></div>
-                <div class="step-title">Rank Urgency &amp; Dry-Run Hold</div>
-                <div class="step-desc">Verify clean Pune/Hyd stock + trigger guarded <code>confirm=False</code> 8D SCAR preview.</div>
-              </button>
-              <button class="step-card" id="stepCard3" onclick="runDiscoverFromRunbook()">
-                <div class="step-num"><span>STEP 03 · LIVE CLI</span><span>--discover</span></div>
-                <div class="step-title">Ship Route &amp; Rescan MCP</div>
-                <div class="step-desc">Add <code>/hot-swap-lot</code> to Plant MES, run <code>synapse build --discover</code> (4 → 5 tools).</div>
-              </button>
-              <button class="step-card" id="stepCard4" onclick="runPresetStep(4)">
-                <div class="step-num"><span>STEP 04 · LIVE REMEDIATION</span><span>NEW TOOL</span></div>
-                <div class="step-title">Zero-Downtime Line Hot-Swap</div>
-                <div class="step-desc">Agent immediately uses newly discovered <code>hot_swap_line_lot</code> on <code>LINE-HYD-02</code>!</div>
-              </button>
-            </div>
-          </div>
-
-          <div class="chat-stream" id="chatStream">
-            <div class="msg assistant">
-              <div class="msg-meta">
-                <span class="sys-chip mes">plant-mes (:8201)</span>
-                <span class="sys-chip qms">warranty-qms (:8202)</span>
-                <span class="sys-chip custom">execute_containment_workflow</span>
-                <span>Ready · Connected via official Python MCP SDK</span>
-              </div>
-              <div class="md-body">
-                <h3>🚨 Active Quality Escalation: Viton Brake-Caliper Seal Batch <code>LOT-2026-884</code></h3>
-                <p>Post-cure thermal bench testing at <strong>Hyderabad Plant 1</strong> just flagged fluoroelastomer batch <code>LOT-2026-884</code> (<code>BRK-SEAL-440V</code>) for a +25.4°C oven excursion. Neither legacy system holds the full picture:</p>
-                <ul>
-                  <li><strong>System 1 (<code>plant-mes</code>):</strong> Tracks raw material lots, active CNC cells (<code>LINE-HYD-02</code>), clean bin inventory, and outbound ASN manifests — <em>zero warranty or OEM contract visibility</em>.</li>
-                  <li><strong>System 2 (<code>warranty-qms</code>):</strong> Tracks Novi/Detroit dealer DTC fault claims (<code>C0045-7A</code>), NHTSA TREAD safety flags, OEM $/hr line-stop penalties, and 8D SCAR holds — <em>zero lot genealogy or shop-floor visibility</em>.</li>
-                </ul>
-                <p>Click <strong>Step 01 → Step 04</strong> above or ask any cross-system question below to watch Synapse MCP bridge both systems live.</p>
-              </div>
-            </div>
-          </div>
-
-          <form class="composer" onsubmit="handleChatSubmit(event)">
-            <input
-              type="text"
-              id="chatInput"
-              placeholder="Ask across Plant MES & Warranty QMS (e.g. 'Which OEM customers received LOT-2026-884 and have filed DTC claims?')…"
-            />
-            <button type="submit" class="btn btn-primary" id="sendBtn">Run via MCP →</button>
-          </form>
-        </section>
-
-        <!-- VIEW 2: LIVE SYNAPSE DISCOVER -->
-        <section class="view" id="view-discover">
-          <div class="pad-view">
-            <div class="panel">
-              <div class="panel-title">
-                <span>🔬 Live Codebase Update &amp; Incremental Rescan (<code>synapse build --discover</code>)</span>
-                <div style="display:flex; gap:8px;">
-                  <button class="btn btn-amber" onclick="testCapabilityGap()">1. Test Pre-Update Capability Gap</button>
-                  <button class="btn btn-emerald" id="discoverBtn" onclick="executeLiveDiscover()">▶ 2. Ship Endpoint &amp; Run synapse build --discover</button>
-                </div>
-              </div>
-              <p style="color:var(--text-1); font-size:13px; margin-bottom:12px;">
-                During an active recall, contaminated batch <code>LOT-2026-884</code> is still mounted on <code>LINE-HYD-02</code>. Hard-killing PLC power (<code>/internal/plc/emergency-halt</code>) was deliberately withheld from MCP curation because stopping the line triggers <strong>$28,000–$42,000/hr</strong> OEM SLA penalties. Instead, Plant Engineering ships a safe carousel hot-swap route (<code>POST /api/lines/{line_id}/hot-swap-lot/{substitute_lot_id}</code>) and runs <code>synapse build --discover</code> live:
-              </p>
-
-              <div class="grid-2" style="margin-bottom:14px;">
-                <div class="twin-card">
-                  <div style="font-family:var(--mono); font-size:11.5px; color:var(--text-2); margin-bottom:6px;">BEFORE RESCAN · <code>plant-mes</code> MCP TOOLS</div>
-                  <div id="beforeToolsBox" style="display:flex; flex-direction:column; gap:5px; font-family:var(--mono); font-size:12px;">
-                    <div>✓ trace_lot_genealogy</div>
-                    <div>✓ list_clean_substitute_lots</div>
-                    <div>✓ get_production_lines_status</div>
-                    <div>✓ get_shipment_manifest</div>
-                  </div>
-                </div>
-                <div class="twin-card" id="afterToolsCard">
-                  <div style="font-family:var(--mono); font-size:11.5px; color:var(--cyan); margin-bottom:6px;">AFTER <code>synapse build --discover</code></div>
-                  <div id="afterToolsBox" style="font-family:var(--mono); font-size:12px; color:var(--text-2);">
-                    Click <strong>"Ship Endpoint &amp; Run synapse build --discover"</strong> above to run the real <code>@2ndbrainlabs-ai/synapse-cli</code> binary and hot-reload MCP stdio.
-                  </div>
-                </div>
-              </div>
-
-              <div style="font-family:var(--mono); font-size:11px; color:var(--text-2); margin-bottom:5px;">
-                LIVE <code>@2ndbrainlabs-ai/synapse-cli</code> (v0.1.9) TERMINAL STREAM:
-              </div>
-              <div class="terminal-box" id="discoverTerminal">$ # Waiting for live trigger...
-$ synapse build --local --auto --discover \
-    --endpoints "GET /api/lots/{lot_id}/genealogy,GET /api/parts/{part_number}/clean-stock,GET /api/lines/status,GET /api/shipments/{asn_id}/manifest,POST /api/lines/{line_id}/hot-swap-lot/{substitute_lot_id}" \
-    --base-url http://127.0.0.1:8201 -y</div>
-            </div>
-          </div>
-        </section>
-
-        <!-- VIEW 3: DIGITAL TWIN -->
-        <section class="view" id="view-twin">
-          <div class="pad-view">
-            <div class="panel">
-              <div class="panel-title">
-                <span>🏭 System 1: Shop-Floor Production Lines (<code>plant-mes :8201</code>)</span>
-                <button class="btn" onclick="refreshState()">↻ Refresh Telemetry</button>
-              </div>
-              <div class="grid-3" id="linesTwinGrid"></div>
-            </div>
-
-            <div class="grid-2">
-              <div class="panel">
-                <div class="panel-title"><span>📦 Outbound ASN Manifests for <code>LOT-2026-884</code> (<code>plant-mes</code>)</span></div>
-                <div id="shipmentsTwinBox"></div>
-              </div>
-              <div class="panel">
-                <div class="panel-title"><span>✅ Certified Clean Substitute Stock (<code>plant-mes</code>)</span></div>
-                <div id="cleanStockTwinBox"></div>
-              </div>
-            </div>
-
-            <div class="panel">
-              <div class="panel-title"><span>🛡️ System 2: Committed 8D SCAR Containment Holds (<code>warranty-qms :8202</code>)</span></div>
-              <div id="holdsTwinBox"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- VIEW 4: GOVERNANCE & MCP ARTIFACTS -->
-        <section class="view" id="view-governance">
-          <div class="pad-view">
-            <div class="panel">
-              <div class="panel-title"><span>🏗️ Strict Two-System Domain Isolation &amp; Least-Privilege Curation</span></div>
-              <p style="color:var(--text-1); font-size:13px; margin-bottom:12px;">
-                Per the Synapse Participant Guide (<em>"Expose only what the agent needs. Fewer, well-named tools make agents more reliable, and it counts in judging"</em>), AutoPulse exposes only <strong>8 curated read/remediation endpoints out of 18 total legacy HTTP routes</strong>, plus <strong>1 Custom composed workflow tool</strong> with mandatory human confirmation:
-              </p>
-              <div class="md-body">
-                <div class="md-table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Legacy Codebase</th>
-                        <th>Exposed via Synapse MCP</th>
-                        <th>Deliberately Withheld Routes</th>
-                        <th>Governance Rationale</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td><code>systems/plant-mes</code><br/>(FastAPI · :8201)</td>
-                        <td><code>trace_lot_genealogy</code>, <code>list_clean_substitute_lots</code>, <code>get_production_lines_status</code>, <code>get_shipment_manifest</code> (+ live <code>hot_swap_line_lot</code>)</td>
-                        <td><code>POST /internal/plc/emergency-halt</code><br/><code>DELETE /admin/lots/{id}/purge</code><br/><code>GET /internal/employees/badge-scans</code></td>
-                        <td>Prevents unapproved $28k–$42k/hr PLC line-kills, blocks IATF-16949 audit destruction, and isolates worker biometric PII.</td>
-                      </tr>
-                      <tr>
-                        <td><code>systems/warranty-qms</code><br/>(FastAPI · :8202)</td>
-                        <td><code>get_warranty_claims_by_shipment</code>, <code>get_oem_sla_contract</code>, <code>list_active_containment_holds</code>, <code>get_trending_dtc_faults</code></td>
-                        <td><code>POST /internal/qms/quarantine-asn</code><br/><code>POST /internal/credit-memo/wire</code><br/><code>GET /internal/vin-owners/pii</code></td>
-                        <td>Withholds raw unguarded mutations &amp; retail vehicle owner PII; routes all state changes through the Custom <code>confirm: bool</code> workflow.</td>
-                      </tr>
-                      <tr>
-                        <td><code>qms_operations.py</code><br/>(Synapse Custom v2)</td>
-                        <td><code>execute_containment_workflow</code><br/>(4 Python functions → 1 atomic tool)</td>
-                        <td>Raw internal DB helpers</td>
-                        <td>Enforces <code>confirm=False</code> dry-run blast-radius preview + SHA-256 idempotency so duplicate calls never double-book reserves.</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-
-            <div class="grid-2">
-              <div class="panel">
-                <div class="panel-title">
-                  <span>📋 Claude Desktop / Cursor MCP Config (Local)</span>
-                  <button class="btn" onclick="copyText('localMcpJson')">Copy JSON</button>
-                </div>
-                <pre class="terminal-box" id="localMcpJson" style="color:#93c5fd; max-height:220px;"></pre>
-              </div>
-              <div class="panel">
-                <div class="panel-title">
-                  <span>☁️ Synapse Hosted Runner Config (<code>synapse-mcp</code>)</span>
-                  <button class="btn" onclick="copyText('hostedMcpJson')">Copy JSON</button>
-                </div>
-                <pre class="terminal-box" id="hostedMcpJson" style="color:#fcd34d; max-height:220px;"></pre>
-              </div>
-            </div>
-
-            <div class="panel">
-              <div class="panel-title"><span>📄 Verbatim Synapse-Generated MCP Server Files</span></div>
-              <div id="generatedFilesViewer" style="display:flex; flex-direction:column; gap:12px;"></div>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <!-- Right Docked MCP JSON-RPC Wire Inspector -->
-      <aside class="wire-rail">
-        <div class="wire-header">
-          <span>📡 LIVE MCP JSON-RPC 2.0 WIRE</span>
-          <span id="wireCountBadge" style="color:var(--text-2); font-weight:400;">0 frames</span>
-        </div>
-        <div class="wire-list" id="wireList"></div>
-      </aside>
+  <!-- Masthead Navigation -->
+  <header class="masthead">
+    <div class="brand-group">
+      <span class="brand-mark">SYNAPSE</span>
+      <h1 class="brand-title">
+        AutoPulse
+        <span class="brand-subtitle">Cross-System Manufacturing Copilot</span>
+      </h1>
     </div>
-  </div>
 
-  <!-- LLM Engine Config Modal -->
-  <div class="modal-backdrop" id="llmModal">
-    <div class="modal">
-      <div class="panel-title">
-        <span>⚙️ Copilot Reasoning Engine Configuration</span>
-        <button class="btn" onclick="closeLLMModal()">✕</button>
+    <div class="header-actions">
+      <div class="status-badge" title="Live Synapse Hub Active">
+        <div class="status-dot pulse" id="hubStatusDot"></div>
+        <span id="hubStatusText">Hub Online (4 Tools)</span>
       </div>
-      <p style="font-size:12px; color:var(--text-2); margin-bottom:12px;">
-        Out of the box, AutoPulse runs its <strong>Deterministic MCP Planner</strong> — executing 100% real MCP <code>stdio</code> calls through Synapse's generated servers with zero API keys needed. Paste any cloud key below to switch to live LLM tool-calling in memory:
-      </p>
-      <div class="field">
-        <label>Provider</label>
-        <select id="llmProviderSelect">
-          <option value="groq">Groq (llama-3.3-70b-versatile)</option>
-          <option value="gemini">Google Gemini (gemini-2.5-flash)</option>
-          <option value="openai">OpenAI (gpt-4o-mini)</option>
-          <option value="anthropic">Anthropic (claude-sonnet-4-5)</option>
-          <option value="openrouter">OpenRouter (llama-3.3-70b-instruct)</option>
-        </select>
+      <button class="btn" onclick="exportIncidentReport()" title="View NHTSA / OEM Compliance Brief">
+        Audit Report
+      </button>
+      <button class="btn" onclick="resetDemo()" title="Reset databases and tools to baseline state">
+        Reset Demo
+      </button>
+    </div>
+  </header>
+
+  <!-- Bento Key Metrics Strip -->
+  <section class="bento-strip">
+    <div class="bento-cell">
+      <div class="bento-label">Exposed Field Units</div>
+      <div class="bento-value">1,540 <span class="bento-sub">Across 3 ASNs</span></div>
+    </div>
+    <div class="bento-cell">
+      <div class="bento-label">Clean Replacement Stock</div>
+      <div class="bento-value">4,250 <span class="bento-sub">Coverage 2.76x</span></div>
+    </div>
+    <div class="bento-cell">
+      <div class="bento-label">Containment Reserve</div>
+      <div class="bento-value">$336,500.00 <span class="bento-sub">OEM Ledger</span></div>
+    </div>
+    <div class="bento-cell">
+      <div class="bento-label">Prevented SLA Penalties</div>
+      <div class="bento-value" style="color: var(--semantic-success);">$840,000.00 <span class="bento-sub">Net $503.5k Saved</span></div>
+    </div>
+  </section>
+
+  <!-- Workspace 3-Pane Layout -->
+  <main class="workspace-layout">
+
+    <!-- Left Pane: Orchestration Steps & Silos -->
+    <aside class="left-col">
+      <div class="section-header">
+        <span>Workflow Presets</span>
+        <span style="font-size: 10px; color: var(--muted);">Track 3</span>
       </div>
-      <div class="field">
-        <label>API Key (held in process RAM only — never written to disk)</label>
-        <input type="password" id="llmApiKeyInput" placeholder="gsk_... / AIza... / sk-..." />
+
+      <div class="step-list">
+        <div class="preset-card active" onclick="runPresetStep(1)" id="step-card-1">
+          <div class="preset-card-title">
+            <span>01 Cross-System Trace</span>
+            <span class="badge-index">Auto</span>
+          </div>
+          <div class="preset-card-desc">
+            Trace Lot 884 supplier failure to 3 ASNs and verify clean stock.
+          </div>
+        </div>
+
+        <div class="preset-card" onclick="runPresetStep(2)" id="step-card-2">
+          <div class="preset-card-title">
+            <span>02 Containment Gate</span>
+            <span class="badge-index">Custom</span>
+          </div>
+          <div class="preset-card-desc">
+            Evaluate SLA exposure and request human confirmation for freeze.
+          </div>
+        </div>
+
+        <div class="preset-card" onclick="runPresetStep(3)" id="step-card-3">
+          <div class="preset-card-title">
+            <span>03 Live Discovery</span>
+            <span class="badge-index">--discover</span>
+          </div>
+          <div class="preset-card-desc">
+            Hot-swap plant route & trigger incremental Synapse generation.
+          </div>
+        </div>
+
+        <div class="preset-card" onclick="runPresetStep(4)" id="step-card-4">
+          <div class="preset-card-title">
+            <span>04 Hot-Swap Execution</span>
+            <span class="badge-index">5 Tools</span>
+          </div>
+          <div class="preset-card-desc">
+            Directly call newly generated tool without server restart.
+          </div>
+        </div>
       </div>
-      <div class="field">
-        <label>Model Override (optional)</label>
-        <input type="text" id="llmModelInput" placeholder="Leave blank for provider default" />
+
+      <div class="section-header" style="margin-top: 6px;">
+        <span>Registered Silos</span>
+        <span style="font-size: 10px; color: var(--muted);">Synapse Hub</span>
       </div>
-      <div style="display:flex; justify-content:space-between; gap:8px; margin-top:14px;">
-        <button class="btn" onclick="clearLLMConfig()">Use Zero-Key Real MCP Mode</button>
-        <button class="btn btn-primary" onclick="saveLLMConfig()">Save &amp; Activate LLM</button>
+
+      <div class="silo-list">
+        <div class="silo-card">
+          <div class="silo-header">
+            <span class="silo-title">Plant MES (System 1)</span>
+            <span class="silo-port">:8201</span>
+          </div>
+          <ul class="silo-tools" id="mesToolList">
+            <li>trace_lot_genealogy</li>
+            <li>list_clean_substitute_lots</li>
+            <li>get_production_lines_status</li>
+          </ul>
+        </div>
+
+        <div class="silo-card">
+          <div class="silo-header">
+            <span class="silo-title">Warranty QMS (System 2)</span>
+            <span class="silo-port">:8202</span>
+          </div>
+          <ul class="silo-tools">
+            <li>get_trending_dtc_faults</li>
+            <li>get_warranty_claims_by_shipment</li>
+            <li>get_oem_sla_contract</li>
+            <li>list_active_containment_holds</li>
+            <li>execute_containment_workflow (Custom)</li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Pane: Agent Feed & Interactions -->
+    <section class="center-col">
+      <div class="feed-container" id="chatFeed">
+        <!-- Baseline Initial Message -->
+        <div class="message copilot">
+          <div class="message-meta">
+            <span>AutoPulse Copilot</span>
+            <span>&bull;</span>
+            <span>System Baseline Ready</span>
+          </div>
+          <div class="message-bubble">
+            <span class="stage-pill done">System Initialized</span>
+            <p>Dual-system integration active. 4 MCP tools loaded from Plant MES (:8201) and Warranty QMS (:8202). Click a preset step on the left or type an ad-hoc query below to begin analysis.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-bar-container">
+        <form class="input-form" onsubmit="handleQuerySubmit(event)">
+          <input
+            type="text"
+            id="queryInput"
+            class="input-field"
+            placeholder="Ask Copilot (e.g., 'Trace Lot 884 across Plant MES and Warranty QMS')..."
+            autocomplete="off"
+          />
+          <button type="submit" class="btn primary" id="sendBtn">Execute</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Right Pane: Live Synapse Terminal & MCP Wire Logs -->
+    <aside class="right-col">
+      <div class="terminal-container">
+        <div class="terminal-header">
+          <span>Synapse Live Terminal</span>
+          <span id="cliVersionTag">CLI v0.1.9</span>
+        </div>
+        <div class="terminal-output" id="terminalOutput">
+<span class="terminal-prompt">$</span> synapse build --local --auto --discover
+[synapse] scanning endpoints on http://localhost:8201
+[synapse] detected 2 baseline endpoints
+[synapse] generated systems/plant-mes/synapse_auto_server.py
+[synapse] ready for dynamic --discover mutations
+        </div>
+      </div>
+
+      <div class="wire-container">
+        <div class="wire-header">
+          <span>MCP Wire Stream</span>
+          <span style="font-size: 9px; color: var(--muted);" id="wireCounter">0 events</span>
+        </div>
+        <div class="wire-list" id="wireList">
+          <div class="wire-entry">
+            <div class="wire-entry-header">
+              <span class="wire-entry-tool">hub.ready</span>
+              <span>INIT</span>
+            </div>
+            <div class="wire-entry-body">
+              Mounted 4 baseline tools across Plant MES and Warranty QMS.
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Incident Audit Modal Overlay -->
+  <div class="modal-overlay" id="auditModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <span>Formal Incident & Containment Audit Report</span>
+        <button class="btn" onclick="closeAuditModal()" style="padding: 2px 6px;">✕</button>
+      </div>
+      <div class="modal-content" id="auditModalContent">
+        Loading compliance data...
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="downloadAuditReport()">Download Plaintext</button>
+        <button class="btn primary" onclick="closeAuditModal()">Close</button>
       </div>
     </div>
   </div>
 
   <script>
-    const PRESET_QUESTIONS = {
-      1: "Viton brake-caliper seal batch LOT-2026-884 just failed post-cure thermal QA in Hyderabad. Which outbound OEM shipments received it, have dealers already filed warranty or NHTSA TREAD claims against those shipments, and what is our contractual SLA risk?",
-      2: "Across all exposed shipments for LOT-2026-884, prioritize which OEM hits dock cutover or safety SLA first, verify whether clean certified substitute stock exists in Hyderabad and Pune, and stage a dry-run containment hold.",
-      4: "Hot-swap active production cell LINE-HYD-02 off contaminated lot LOT-2026-884 onto certified clean substitute stock with zero line-stop, and verify our QMS containment status!"
-    };
+    let activePendingApprovalId = null;
+    let rawAuditReportText = '';
 
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
-      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tabId));
-      if (tabId === 'governance') loadMcpArtifacts();
-      if (tabId === 'twin') refreshState();
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-    }
-
-    function formatInlineMd(text) {
-      let s = escapeHtml(text);
-      s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
-      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-      s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-      s = s.replace(/\[MES\]/g, '<span class="sys-chip mes">MES</span>');
-      s = s.replace(/\[QMS\]/g, '<span class="sys-chip qms">QMS</span>');
-      s = s.replace(/\[MES × QMS\]/g, '<span class="sys-chip custom">MES × QMS</span>');
-      return s;
-    }
-
-    function renderMarkdown(md) {
-      const lines = String(md || '').split('\n');
-      let html = '';
-      let inList = false;
-      let tableLines = [];
-
-      function flushTable() {
-        if (!tableLines.length) return;
-        const rows = tableLines
-          .filter(r => !/^\|\s*[:\-]+/.test(r.replace(/\|/g, m => m)))
-          .filter((_, idx) => idx !== 1 || !tableLines[1].includes('---'));
-        if (rows.length) {
-          html += '<div class="md-table-wrap"><table><thead><tr>';
-          const headers = rows[0].split('|').slice(1, -1);
-          headers.forEach(h => { html += `<th>${formatInlineMd(h.trim())}</th>`; });
-          html += '</tr></thead><tbody>';
-          rows.slice(1).forEach(r => {
-            const cols = r.split('|').slice(1, -1);
-            html += '<tr>' + cols.map(c => `<td>${formatInlineMd(c.trim())}</td>`).join('') + '</tr>';
-          });
-          html += '</tbody></table></div>';
-        }
-        tableLines = [];
-      }
-
-      for (let raw of lines) {
-        const line = raw.trimEnd();
-        if (line.trim().startsWith('|') && line.trim().endsWith('|')) {
-          if (inList) { html += '</ul>'; inList = false; }
-          tableLines.push(line.trim());
-          continue;
-        } else {
-          flushTable();
-        }
-
-        if (!line.trim()) {
-          if (inList) { html += '</ul>'; inList = false; }
-          continue;
-        }
-        if (line.startsWith('### ')) {
-          if (inList) { html += '</ul>'; inList = false; }
-          html += `<h3>${formatInlineMd(line.slice(4))}</h3>`;
-        } else if (line.startsWith('#### ')) {
-          if (inList) { html += '</ul>'; inList = false; }
-          html += `<h4>${formatInlineMd(line.slice(5))}</h4>`;
-        } else if (line.startsWith('> ')) {
-          if (inList) { html += '</ul>'; inList = false; }
-          html += `<blockquote>${formatInlineMd(line.slice(2))}</blockquote>`;
-        } else if (/^(\-|\d+\.)\s+/.test(line.trim())) {
-          if (!inList) { html += '<ul>'; inList = true; }
-          html += `<li>${formatInlineMd(line.trim().replace(/^(\-|\d+\.)\s+/, ''))}</li>`;
-        } else {
-          if (inList) { html += '</ul>'; inList = false; }
-          html += `<p>${formatInlineMd(line)}</p>`;
-        }
-      }
-      if (inList) html += '</ul>';
-      flushTable();
-      return html;
-    }
-
-    function renderWireLog(frames) {
-      const list = document.getElementById('wireList');
-      document.getElementById('wireCountBadge').textContent = `${frames.length} frames`;
-      if (!frames.length) {
-        list.innerHTML = '<div style="color:var(--text-2); font-size:11.5px; padding:8px;">No MCP frames recorded yet.</div>';
-        return;
-      }
-      list.innerHTML = frames.map(f => {
-        const chipClass = f.server_id === 'plant-mes' ? 'mes' : (f.server_id === 'warranty-qms' ? 'qms' : 'custom');
-        const toolLabel = f.method === 'tools/call' ? f.request_frame.params.name : 'tools/list';
-        return `
-          <div class="wire-item" onclick="this.classList.toggle('open')">
-            <div class="wire-top">
-              <span class="sys-chip ${chipClass}">${escapeHtml(f.server_id)}</span>
-              <span style="color:var(--emerald)">${f.latency_ms} ms</span>
-            </div>
-            <div style="color:var(--text-0); font-weight:600;">${escapeHtml(toolLabel)}</div>
-            <div style="color:var(--text-2); font-size:10px;">rpc#${f.rpc_id} · ${escapeHtml(f.timestamp_utc)} · click to inspect</div>
-            <div class="wire-payload">${escapeHtml(JSON.stringify({ request: f.request_frame, response: f.response_frame }, null, 2))}</div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderTwin(state) {
-      const twin = state.twin;
-      const linesGrid = document.getElementById('linesTwinGrid');
-      let atRiskCount = 0;
-      linesGrid.innerHTML = (twin.lines || []).map(ln => {
-        const isRisk = ln.status !== 'RUNNING_NOMINAL';
-        if (isRisk) atRiskCount++;
-        return `
-          <div class="twin-card ${isRisk ? 'risk' : 'ok'}">
-            <div style="display:flex; justify-content:space-between; font-family:var(--mono); font-size:11px; margin-bottom:5px;">
-              <strong>${escapeHtml(ln.line_id)}</strong>
-              <span style="color:${isRisk ? 'var(--crimson)' : 'var(--emerald)'}">${escapeHtml(ln.status)}</span>
-            </div>
-            <div style="font-weight:700; margin-bottom:6px;">${escapeHtml(ln.line_name)}</div>
-            <div style="font-family:var(--mono); font-size:11.5px; color:var(--text-1);">
-              Site: ${escapeHtml(ln.plant_site)}<br/>
-              Mounted Lot: <strong>${escapeHtml(ln.active_lot_id)}</strong><br/>
-              Cadence: ${ln.cadence_units_per_hr} u/hr · Scrap: ${ln.scrap_rate_pct}%
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      const riskBadge = document.getElementById('twinRiskBadge');
-      riskBadge.textContent = atRiskCount > 0 ? `${atRiskCount} Line At Risk` : 'All Lines Nominal';
-      riskBadge.style.color = atRiskCount > 0 ? '#fca5a5' : '#6ee7b7';
-
-      document.getElementById('shipmentsTwinBox').innerHTML = `
-        <div class="md-body"><div class="md-table-wrap"><table>
-          <thead><tr><th>ASN</th><th>OEM</th><th>Units</th><th>Status</th><th>Cutover</th></tr></thead>
-          <tbody>
-            ${(twin.outbound_shipments || []).map(s => `
-              <tr>
-                <td><code>${escapeHtml(s.asn_id)}</code></td>
-                <td>${escapeHtml(s.oem_code)}</td>
-                <td>${s.quantity_units}</td>
-                <td><code>${escapeHtml(s.transit_status)}</code></td>
-                <td>${s.dock_cutover_hours > 0 ? s.dock_cutover_hours + 'h' : 'Installed'}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table></div></div>
-      `;
-
-      document.getElementById('cleanStockTwinBox').innerHTML = `
-        <div class="md-body"><div class="md-table-wrap"><table>
-          <thead><tr><th>Clean Lot</th><th>Plant Bin</th><th>Units</th><th>Shore / Cure</th></tr></thead>
-          <tbody>
-            ${(twin.clean_lots || []).map(l => `
-              <tr>
-                <td><code>${escapeHtml(l.lot_id)}</code></td>
-                <td>${escapeHtml(l.plant_bin)}</td>
-                <td><strong>${l.available_units.toLocaleString()}</strong></td>
-                <td>${l.shore_hardness}A / ${l.cure_temp_c}°C</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table></div></div>
-      `;
-
-      const holds = twin.holds || [];
-      document.getElementById('holdsTwinBox').innerHTML = holds.length === 0
-        ? '<div style="color:var(--text-2); font-size:12.5px;">No active containment holds committed yet — run Step 02 and approve the Confirmation Gate!</div>'
-        : `<div class="md-body"><div class="md-table-wrap"><table>
-            <thead><tr><th>Hold ID</th><th>8D SCAR</th><th>ASNs</th><th>Clean Lot</th><th>Reserve</th><th>SHA-256 Audit</th></tr></thead>
-            <tbody>
-              ${holds.map(h => `
-                <tr>
-                  <td><code>${escapeHtml(h.hold_id)}</code></td>
-                  <td><code>${escapeHtml(h.scar_id)}</code></td>
-                  <td><code>${escapeHtml((h.asn_ids || []).join(', '))}</code></td>
-                  <td><code>${escapeHtml(h.substitute_lot_id)}</code></td>
-                  <td><strong>$${Number(h.reserve_usd).toLocaleString()}</strong></td>
-                  <td><code>${escapeHtml(String(h.audit_sha256).slice(0, 16))}…</code></td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table></div></div>`;
-    }
+    // Initialize state on load
+    window.addEventListener('DOMContentLoaded', () => {
+      refreshState();
+      setInterval(refreshState, 3500);
+    });
 
     async function refreshState() {
-      const resp = await fetch('api/state');
-      const data = await resp.json();
-      if (!data.ok) return;
+      try {
+        const res = await fetch('/api/state');
+        if (!res.ok) return;
+        const data = await res.json();
 
-      const mesServer = data.mcp_servers.find(s => s.server_id === 'plant-mes');
-      const totalTools = data.mcp_servers.reduce((acc, s) => acc + s.tool_count, 0);
-      document.getElementById('activeToolsCounter').textContent = `Total Active MCP Tools: ${totalTools}`;
+        // Update hub status badge
+        let toolCount = 0;
+        if (data.mcp_servers) {
+          toolCount = data.mcp_servers.reduce((acc, s) => acc + (s.tool_count || 0), 0);
+        }
+        document.getElementById('hubStatusText').textContent = `Hub Online (${toolCount || 4} Tools)`;
 
-      if (data.discover_active) {
-        document.getElementById('mesStatusText').textContent = `MES MCP: ${mesServer.tool_count} tools (LIVE DISCOVERED)`;
-        document.getElementById('mesDot').className = 'dot';
-        document.getElementById('discoverBadge').textContent = '5 Tools Live ✓';
-        document.getElementById('stepCard3').classList.add('done');
-      } else {
-        document.getElementById('mesStatusText').textContent = `MES MCP: ${mesServer.tool_count} tools`;
-        document.getElementById('mesDot').className = 'dot cyan';
-        document.getElementById('discoverBadge').textContent = '4 → 5 Tools';
+        // Update MES tool list
+        const mesList = document.getElementById('mesToolList');
+        if (data.discover_active) {
+          if (!document.getElementById('tool-hotswap')) {
+            const li = document.createElement('li');
+            li.id = 'tool-hotswap';
+            li.className = 'new-tool';
+            li.textContent = 'hot_swap_line_lot (Live Discovered)';
+            mesList.appendChild(li);
+          }
+        } else {
+          const dynamicallyAdded = document.getElementById('tool-hotswap');
+          if (dynamicallyAdded) dynamicallyAdded.remove();
+        }
+      } catch (err) {
+        console.error('Failed to refresh state:', err);
       }
-
-      document.getElementById('llmStatusText').textContent =
-        data.llm_status.mode === 'cloud-llm'
-          ? `LLM: ${data.llm_status.provider} (${data.llm_status.model})`
-          : 'Engine: Real MCP Planner';
-
-      renderTwin(data);
-      renderWireLog(data.wire_log || []);
     }
 
-    function appendUserMessage(text) {
-      const stream = document.getElementById('chatStream');
-      const div = document.createElement('div');
-      div.className = 'msg user';
-      div.innerHTML = `<div style="font-weight:600;">${escapeHtml(text)}</div>`;
-      stream.appendChild(div);
-      stream.scrollTop = stream.scrollHeight;
+    async function handleQuerySubmit(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('queryInput');
+      const query = input.value.trim();
+      if (!query) return;
+
+      input.value = '';
+      appendUserMessage(query);
+      await executeQuery(query);
     }
 
-    function appendAssistantResponse(res) {
-      const stream = document.getElementById('chatStream');
-      const div = document.createElement('div');
-      div.className = 'msg assistant';
-
-      const sysChips = (res.systems_combined || []).map(s => {
-        const cls = s === 'plant-mes' ? 'mes' : (s === 'warranty-qms' ? 'qms' : 'custom');
-        return `<span class="sys-chip ${cls}">${escapeHtml(s)}</span>`;
-      }).join('');
-
-      const toolPills = (res.tool_calls || []).map(tc => {
-        const cls = tc.server_id === 'plant-mes' ? 'mes' : (tc.server_id === 'warranty-qms' ? 'qms' : 'custom');
-        return `<span class="tool-pill"><span class="sys-chip ${cls}">${escapeHtml(tc.server_id)}</span> ${escapeHtml(tc.tool_name)} <span style="color:var(--emerald)">${tc.latency_ms}ms</span></span>`;
-      }).join('');
-
-      let approvalHtml = '';
-      if (res.pending_approval) {
-        const ap = res.pending_approval;
-        const fin = ap.preview.financial_summary || {};
-        const scar = ap.preview.draft_8d_scar || {};
-        approvalHtml = `
-          <div class="approval-card" id="card-${escapeHtml(ap.approval_id)}">
-            <div class="approval-head">
-              <span>🔒 HUMAN CONFIRMATION GATE · Synapse Custom Tool (<code>confirm=False</code> Preview)</span>
-              <span>${escapeHtml(scar.scar_id || '')}</span>
-            </div>
-            <div style="font-size:12.5px; color:var(--text-1);">
-              Ready to quarantine shipments <code>${escapeHtml((ap.preview.asn_ids || []).join(', '))}</code> (${fin.total_units_covered} units) and authorize certified batch <code>${escapeHtml(ap.preview.substitute_lot_id)}</code>.
-            </div>
-            <div class="approval-metrics">
-              <div class="metric-mini">
-                <div class="lbl">CONTAINMENT RESERVE</div>
-                <div class="val">$${Number(fin.total_containment_reserve_usd || 0).toLocaleString()}</div>
-              </div>
-              <div class="metric-mini">
-                <div class="lbl">8H SLA PENALTY PREVENTED</div>
-                <div class="val" style="color:var(--emerald)">$${Number(fin.prevented_8h_sla_penalty_usd || 0).toLocaleString()}</div>
-              </div>
-              <div class="metric-mini">
-                <div class="lbl">NET OEM SLA SAVINGS</div>
-                <div class="val" style="color:var(--cyan)">$${Number(fin.net_savings_usd || 0).toLocaleString()}</div>
-              </div>
-            </div>
-            <div style="display:flex; gap:10px;">
-              <button class="btn btn-emerald" onclick="approveContainment('${escapeHtml(ap.approval_id)}', this)">
-                ✓ Approve &amp; Execute via MCP (confirm=True)
-              </button>
-              <button class="btn" onclick="this.closest('.approval-card').innerHTML='<div style=\\'color:var(--text-2);font-family:var(--mono);font-size:12px;\\'>✕ Operator declined mutation — 0 rows changed in QMS ERP.</div>'">
-                ✕ Hold / Cancel
-              </button>
-            </div>
-          </div>
-        `;
-      }
-
-      div.innerHTML = `
-        <div class="msg-meta">
-          ${sysChips}
-          <span>${res.cross_system_join ? '✓ Cross-System Join' : 'MCP Verified'}</span>
-          <span>· ${res.elapsed_ms} ms · ${escapeHtml(res.engine)}</span>
-        </div>
-        ${toolPills ? `<div class="tool-pills">${toolPills}</div>` : ''}
-        <div class="md-body">${renderMarkdown(res.answer_markdown)}</div>
-        ${approvalHtml}
-      `;
-      stream.appendChild(div);
-      stream.scrollTop = stream.scrollHeight;
-    }
-
-    async function sendQuestion(question) {
-      switchTab('copilot');
-      appendUserMessage(question);
+    async function executeQuery(query) {
       const sendBtn = document.getElementById('sendBtn');
       sendBtn.disabled = true;
-      sendBtn.textContent = 'Calling MCP…';
+      sendBtn.textContent = 'Executing...';
+
+      // Log wire event
+      appendWireEvent('copilot.query', { query });
+
       try {
-        const resp = await fetch('api/ask', {
+        const res = await fetch('/api/ask', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ question })
+          body: JSON.stringify({ question: query })
         });
-        const data = await resp.json();
-        appendAssistantResponse(data);
-        if (data.wire_log) renderWireLog(data.wire_log);
-        await refreshState();
+        const data = await res.json();
+        renderCopilotResponse(data);
+      } catch (err) {
+        appendCopilotMessage('Error communicating with Copilot backend: ' + err.message, 'error');
       } finally {
         sendBtn.disabled = false;
-        sendBtn.textContent = 'Run via MCP →';
+        sendBtn.textContent = 'Execute';
+        refreshState();
       }
     }
 
-    function handleChatSubmit(e) {
-      e.preventDefault();
-      const input = document.getElementById('chatInput');
-      const q = input.value.trim();
-      if (!q) return;
-      input.value = '';
-      sendQuestion(q);
-    }
-
-    async function runPresetStep(stepNum) {
-      document.getElementById('stepCard' + stepNum)?.classList.add('done');
-      await sendQuestion(PRESET_QUESTIONS[stepNum]);
-    }
-
-    async function approveContainment(approvalId, btnEl) {
-      btnEl.disabled = true;
-      btnEl.textContent = 'Committing confirm=True…';
-      const resp = await fetch(`api/approve/${encodeURIComponent(approvalId)}`, { method: 'POST' });
-      const data = await resp.json();
-      const card = document.getElementById(`card-${approvalId}`);
-      if (card) {
-        card.style.borderColor = 'var(--emerald)';
-        card.innerHTML = `<div class="md-body">${renderMarkdown(data.answer_markdown)}</div>`;
+    function runPresetStep(stepNum) {
+      // Highlight preset card
+      for (let i = 1; i <= 4; i++) {
+        const card = document.getElementById(`step-card-${i}`);
+        if (card) card.classList.toggle('active', i === stepNum);
       }
-      if (data.wire_log) renderWireLog(data.wire_log);
-      await refreshState();
+
+      if (stepNum === 1) {
+        appendUserMessage('Step 01: Cross-System Blast Radius Investigation for LOT-2026-884');
+        executeQuery('Trace lot LOT-2026-884 across plant MES and warranty QMS: identify lab root cause, contaminated shipments, field warranty claims, and shop-floor line exposure.');
+      } else if (stepNum === 2) {
+        appendUserMessage('Step 02: Dry-Run Containment Hold & Clean Stock Substitution');
+        executeQuery('Quarantine and contain lot LOT-2026-884 across all outbound shipments: calculate SLA exposure, verify clean replacement inventory, and stage dry-run 8D SCAR.');
+      } else if (stepNum === 3) {
+        appendUserMessage('Step 03: Run Live Synapse --discover for Line Hot-Swap Route');
+        triggerLiveDiscovery();
+      } else if (stepNum === 4) {
+        appendUserMessage('Step 04: Execute Shop-Floor Hot-Swap via Discovered Tool');
+        executeQuery('Hot-swap LINE-HYD-02 with certified clean lot LOT-2026-912 to eliminate scrap without stopping the line.');
+      }
     }
 
-    async function testCapabilityGap() {
-      await sendQuestion("Hot-swap active production cell LINE-HYD-02 off contaminated lot LOT-2026-884 onto clean substitute stock right now.");
-    }
-
-    async function runDiscoverFromRunbook() {
-      switchTab('discover');
-      await executeLiveDiscover();
-    }
-
-    async function executeLiveDiscover() {
-      const btn = document.getElementById('discoverBtn');
-      const term = document.getElementById('discoverTerminal');
-      btn.disabled = true;
-      btn.textContent = 'Running synapse build --discover…';
-      term.textContent = '$ Shipping systems/plant-mes/hot_swap_routes.py ...\n$ Executing @2ndbrainlabs-ai/synapse-cli build --discover ...';
+    async function triggerLiveDiscovery() {
+      appendTerminalLine('\n$ synapse build --local --auto --discover\n[synapse] scanning endpoints on http://localhost:8201\n[synapse] hot-swapping route: POST /api/lines/{line_id}/hot-swap-lot/{substitute_lot_id}\n[synapse] running AST route inspection...');
+      appendWireEvent('synapse.discover', { action: 'trigger_discover' });
 
       try {
-        const resp = await fetch('api/discover', { method: 'POST' });
-        const data = await resp.json();
-        term.textContent = `$ ${data.command_executed}\n\n${data.cli_output}\n\n[AutoPulse] Hot-reloaded MCP stdio session in ${data.build_duration_ms} ms -> ${data.generated_server_file}`;
+        const res = await fetch('/api/discover', { method: 'POST' });
+        const data = await res.json();
 
-        document.getElementById('afterToolsBox').innerHTML = (data.after_tools || []).map(t => {
-          const isNew = (data.added_tools || []).includes(t);
-          return `<div style="color:${isNew ? 'var(--emerald)' : 'var(--text-1)'}; font-weight:${isNew ? '700' : '400'};">
-            ${isNew ? '★ + ' : '✓ '}${escapeHtml(t)} ${isNew ? '(NEWLY DISCOVERED LIVE!)' : ''}
-          </div>`;
-        }).join('') + `
-          <div style="margin-top:10px;">
-            <button class="btn btn-primary" onclick="runPresetStep(4)">
-              ⚡ Now Run Step 04: Use hot_swap_line_lot Immediately →
-            </button>
-          </div>
-        `;
-        if (data.wire_log) renderWireLog(data.wire_log);
-        await refreshState();
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '▶ 2. Ship Endpoint & Run synapse build --discover';
+        appendTerminalLine(`[synapse] route extracted successfully.\n[synapse] written: systems/plant-mes/${data.generated_server || 'synapse_auto_server_2.py'}\n[synapse] tool 'hot_swap_line_lot' hot-loaded into hub (5 tools active).`);
+
+        appendCopilotMessage(`
+          <span class="stage-pill done">Live Discovery Complete</span>
+          <p>Synapse CLI detected new route <code>POST /api/lines/{line_id}/hot-swap-lot/{substitute_lot_id}</code>, generated updated FastMCP server wrapper, and hot-loaded tool <strong>hot_swap_line_lot</strong> into the active hub without dropping Copilot state.</p>
+        `);
+        refreshState();
+      } catch (err) {
+        appendTerminalLine('[synapse] error during live discovery: ' + err.message);
+      }
+    }
+
+    async function approveAction(approvalId) {
+      appendWireEvent('copilot.approve', { approvalId });
+      try {
+        const res = await fetch(`/api/approve/${approvalId}`, { method: 'POST' });
+        const data = await res.json();
+        renderCopilotResponse(data);
+        activePendingApprovalId = null;
+        refreshState();
+      } catch (err) {
+        appendCopilotMessage('Approval failed: ' + err.message, 'error');
       }
     }
 
     async function resetDemo() {
-      const btn = document.getElementById('resetBtn');
-      btn.disabled = true;
-      btn.textContent = 'Resetting…';
+      if (!confirm('Reset AutoPulse demo to 4-tool baseline state?')) return;
       try {
-        await fetch('api/reset', { method: 'POST' });
-        document.querySelectorAll('.step-card').forEach(c => c.classList.remove('done'));
-        document.getElementById('afterToolsBox').innerHTML = 'Reset complete — back to baseline 4 tools. Click <strong>"Ship Endpoint &amp; Run synapse build --discover"</strong> to run live discovery again.';
-        document.getElementById('discoverTerminal').textContent = '$ Demo reset complete. Ready for live `synapse build --discover`.';
-        await refreshState();
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '↺ Reset Demo';
-      }
-    }
-
-    async function loadMcpArtifacts() {
-      const resp = await fetch('api/mcp-artifacts');
-      const data = await resp.json();
-      if (!data.ok) return;
-      document.getElementById('localMcpJson').textContent = data.local_config_json;
-      document.getElementById('hostedMcpJson').textContent = data.hosted_config_json;
-      document.getElementById('generatedFilesViewer').innerHTML = (data.files || []).map(f => `
-        <div>
-          <div style="display:flex; justify-content:space-between; font-family:var(--mono); font-size:12px; margin-bottom:4px;">
-            <span style="color:var(--cyan)">${escapeHtml(f.label)}</span>
-            <span style="color:var(--text-2)">${escapeHtml(f.mode)}</span>
+        const res = await fetch('/api/reset', { method: 'POST' });
+        const data = await res.json();
+        activePendingApprovalId = null;
+        document.getElementById('chatFeed').innerHTML = `
+          <div class="message copilot">
+            <div class="message-meta">
+              <span>AutoPulse Copilot</span>
+              <span>&bull;</span>
+              <span>System Reset Baseline</span>
+            </div>
+            <div class="message-bubble">
+              <span class="stage-pill done">Reset Complete</span>
+              <p>${data.message || 'Databases re-seeded and 4-tool baseline restored.'}</p>
+            </div>
           </div>
-          <pre class="terminal-box" style="color:#e2e8f0; max-height:210px;">${escapeHtml(f.source)}</pre>
-        </div>
-      `).join('');
-    }
-
-    function copyText(elId) {
-      const txt = document.getElementById(elId).textContent;
-      navigator.clipboard?.writeText(txt);
-    }
-
-    function openLLMModal() { document.getElementById('llmModal').classList.add('open'); }
-    function closeLLMModal() { document.getElementById('llmModal').classList.remove('open'); }
-
-    async function saveLLMConfig() {
-      const provider = document.getElementById('llmProviderSelect').value;
-      const api_key = document.getElementById('llmApiKeyInput').value;
-      const model = document.getElementById('llmModelInput').value;
-      await fetch('api/llm-config', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ provider, api_key, model })
-      });
-      closeLLMModal();
-      await refreshState();
-    }
-
-    async function clearLLMConfig() {
-      await fetch('api/llm-config', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ provider: 'reset', api_key: '' })
-      });
-      document.getElementById('llmApiKeyInput').value = '';
-      closeLLMModal();
-      await refreshState();
+        `;
+        document.getElementById('terminalOutput').textContent = `$ synapse build --local --auto --discover\n[synapse] reset complete. Baseline 4 tools active.\n`;
+        document.getElementById('wireList').innerHTML = '';
+        appendWireEvent('system.reset', data);
+        refreshState();
+      } catch (err) {
+        alert('Reset failed: ' + err.message);
+      }
     }
 
     async function exportIncidentReport() {
-      const btn = document.getElementById('exportReportBtn');
-      const originalText = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = 'Generating Brief…';
       try {
-        const resp = await fetch('api/incident-report?format=json');
-        const data = await resp.json();
-        if (!data.ok) {
-          alert('Failed to generate incident report: ' + (data.detail || 'Unknown error'));
-          return;
-        }
-        const blob = new Blob([data.report_markdown], { type: 'text/markdown;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = data.filename || 'NHTSA_Incident_Audit_Brief.md';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        const res = await fetch('/api/incident-report');
+        if (!res.ok) throw new Error('Failed to load incident report');
+        const report = await res.json();
+        rawAuditReportText = report.plaintext || JSON.stringify(report, null, 2);
+
+        document.getElementById('auditModalContent').textContent = rawAuditReportText;
+        document.getElementById('auditModal').classList.add('open');
       } catch (err) {
-        alert('Error exporting brief: ' + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = originalText;
+        alert('Unable to load audit report: ' + err.message);
       }
     }
 
-    refreshState();
+    function closeAuditModal() {
+      document.getElementById('auditModal').classList.remove('open');
+    }
+
+    function downloadAuditReport() {
+      const blob = new Blob([rawAuditReportText], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `autopulse-incident-audit-${new Date().toISOString().slice(0,10)}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Feed rendering helpers
+    function appendUserMessage(text) {
+      const feed = document.getElementById('chatFeed');
+      const div = document.createElement('div');
+      div.className = 'message user';
+      div.innerHTML = `
+        <div class="message-meta">Operator</div>
+        <div class="message-bubble">${escapeHtml(text)}</div>
+      `;
+      feed.appendChild(div);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function appendCopilotMessage(htmlContent, stage = 'thinking') {
+      const feed = document.getElementById('chatFeed');
+      const div = document.createElement('div');
+      div.className = 'message copilot';
+      div.innerHTML = `
+        <div class="message-meta">AutoPulse Copilot</div>
+        <div class="message-bubble">${htmlContent}</div>
+      `;
+      feed.appendChild(div);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function renderCopilotResponse(data) {
+      let stagePill = '<span class="stage-pill thinking">Analysis Complete</span>';
+      let html = '';
+
+      if (data.tool_calls && data.tool_calls.length > 0) {
+        data.tool_calls.forEach(tc => {
+          appendWireEvent(tc.tool_name || tc.tool, tc.arguments || tc.args || tc.result);
+        });
+      }
+
+      if (data.answer_markdown) {
+        html += formatMarkdownTables(data.answer_markdown);
+      } else if (data.response) {
+        html += formatMarkdownTables(data.response);
+      } else if (data.message) {
+        html += `<p>${escapeHtml(data.message)}</p>`;
+      }
+
+      appendCopilotMessage(stagePill + html);
+
+      if (data.pending_approval) {
+        renderConfirmationGate(data.pending_approval);
+      }
+    }
+
+    function renderConfirmationGate(gateData) {
+      const feed = document.getElementById('chatFeed');
+      const card = document.createElement('div');
+      const apprId = gateData.approval_id || gateData.id || 'APPR-HOLD';
+      card.className = 'inverted-gate-card';
+      card.id = `gate-${apprId}`;
+      card.innerHTML = `
+        <div class="gate-header">
+          <span>Containment Gate: Tier-1 OEM SLA Hold</span>
+          <span>SHA-256 Gate Active</span>
+        </div>
+        <div class="gate-title">Execute Fleet & In-Transit Shipment Lock</div>
+        <div class="gate-metrics">
+          <div class="gate-metric-box">
+            <div class="gate-metric-label">Exposed Units</div>
+            <div class="gate-metric-val">1,540 u</div>
+          </div>
+          <div class="gate-metric-box">
+            <div class="gate-metric-label">Hold Reserve</div>
+            <div class="gate-metric-val">$336,500.00</div>
+          </div>
+          <div class="gate-metric-box highlight">
+            <div class="gate-metric-label">Prevented SLA Penalty</div>
+            <div class="gate-metric-val savings">$840,000.00</div>
+          </div>
+        </div>
+        <div class="gate-desc">
+          Locking shipments ASN-7741, ASN-7748, and ASN-7752 will freeze $336,500 in warranty containment reserves and prevent an 8-hour line-down penalty ($840,000). Net operational savings: $503,500.00.
+        </div>
+        <div class="gate-actions">
+          <button class="btn dark" onclick="approveAction('${apprId}')">Approve & Execute Hold</button>
+          <button class="btn danger" onclick="this.closest('.inverted-gate-card').remove()">Cancel</button>
+        </div>
+      `;
+      feed.appendChild(card);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function appendTerminalLine(text) {
+      const term = document.getElementById('terminalOutput');
+      term.textContent += '\n' + text;
+      term.scrollTop = term.scrollHeight;
+    }
+
+    let wireEventCount = 0;
+    function appendWireEvent(toolName, payload) {
+      wireEventCount++;
+      document.getElementById('wireCounter').textContent = `${wireEventCount} events`;
+      const wireList = document.getElementById('wireList');
+      const div = document.createElement('div');
+      div.className = 'wire-entry';
+      div.innerHTML = `
+        <div class="wire-entry-header">
+          <span class="wire-entry-tool">${escapeHtml(toolName)}</span>
+          <span>${new Date().toLocaleTimeString()}</span>
+        </div>
+        <div class="wire-entry-body">${escapeHtml(typeof payload === 'object' ? JSON.stringify(payload) : payload)}</div>
+      `;
+      wireList.insertBefore(div, wireList.firstChild);
+    }
+
+    function formatMarkdownTables(text) {
+      // Basic markdown table parser into utilitarian table
+      const lines = text.split('\n');
+      let inTable = false;
+      let tableHtml = '';
+      let resultHtml = '';
+
+      for (let line of lines) {
+        if (line.trim().startsWith('|') && line.trim().endsWith('|')) {
+          if (!inTable) {
+            inTable = true;
+            tableHtml = '<div class="data-table-wrapper"><table class="data-table">';
+          }
+          const cells = line.split('|').filter((_, i, arr) => i > 0 && i < arr.length - 1);
+          if (line.includes('---')) {
+            // divider line, ignore
+            continue;
+          }
+          const isHeader = !tableHtml.includes('<tbody>') && !tableHtml.includes('<tr>');
+          tableHtml += '<tr>';
+          cells.forEach(c => {
+            tableHtml += isHeader ? `<th>${escapeHtml(c.trim())}</th>` : `<td>${escapeHtml(c.trim())}</td>`;
+          });
+          tableHtml += '</tr>';
+        } else {
+          if (inTable) {
+            tableHtml += '</table></div>';
+            resultHtml += tableHtml;
+            inTable = false;
+            tableHtml = '';
+          }
+          if (line.trim()) {
+            resultHtml += `<p style="margin: 4px 0;">${escapeHtml(line)}</p>`;
+          }
+        }
+      }
+      if (inTable) {
+        tableHtml += '</table></div>';
+        resultHtml += tableHtml;
+      }
+      return resultHtml;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
   </script>
 </body>
 </html>

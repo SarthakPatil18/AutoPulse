@@ -168,7 +168,7 @@ class AutoPulseAgent:
             scar = result["issued_8d_scar"]
             fin = result["financial_summary"]
             md = (
-                f"### ✅ Human-Confirmed QMS Containment Committed (`{hold['hold_id']}`)\n\n"
+                f"### [CONFIRMED] Human-Confirmed QMS Containment Committed (`{hold['hold_id']}`)\n\n"
                 f"- **8D Supplier Corrective Action Issued:** `{scar['scar_id']}` (*{scar['standard']}*)\n"
                 f"- **Quarantined Outbound Shipments:** `{', '.join(hold['asn_ids'])}` ({fin['total_units_covered']:,} units)\n"
                 f"- **Authorized Clean Replacement Batch:** `{hold['substitute_lot_id']}`\n"
@@ -179,7 +179,7 @@ class AutoPulseAgent:
         else:
             conflict = result.get("conflict", {})
             md = (
-                f"### 🛡️ Idempotency Guard Blocked Duplicate Mutation\n\n"
+                f"### [IDEMPOTENT] Guard Blocked Duplicate Mutation\n\n"
                 f"- Containment `{conflict.get('hold_id', 'HOLD')}` was already committed at `{conflict.get('created_utc', '')}`.\n"
                 f"- Zero duplicate financial reserves were posted."
             )
@@ -439,14 +439,14 @@ class AutoPulseAgent:
                 )
                 penalty_hr = sla_chakan["contract"]["line_stop_penalty_per_hr_usd"]
                 md = (
-                    f"### ⚠️ MCP Capability Gap Detected on `plant-mes`\n\n"
+                    f"### [CAPABILITY GAP] MCP Capability Gap Detected on `plant-mes`\n\n"
                     f"- **`[MES]` Active Cell Risk:** `LINE-HYD-02` (*{hyd_line.get('line_name', 'CNC Caliper Cell')}*) "
                     f"is currently `{hyd_line.get('status')}` with contaminated batch **`{hyd_line.get('active_lot_id')}`** "
                     f"at `{hyd_line.get('cadence_units_per_hr')} units/hr` (`{hyd_line.get('scrap_rate_pct')}%` scrap).\n"
                     f"- **`[MES]` Certified Clean Batch Ready:** **`{best_clean}`** is staged in `HYDERABAD-BIN-A4`.\n"
                     f"- **`[QMS]` Why We Cannot Hard-Kill PLC Power:** Legacy route `POST /internal/plc/emergency-halt` was **deliberately withheld** "
                     f"from Synapse MCP curation because a hard PLC stop breaches Deccan Mobility's JIT SLA (**${penalty_hr:,.0f}/hr** penalty).\n\n"
-                    f"#### 🔧 Action Required — Live Update with Synapse CLI\n"
+                    f"#### Action Required: Live Update with Synapse CLI\n"
                     f"Open the **Live `synapse build --discover` Studio** tab (or run `./scripts/live_discover.sh`) to ship "
                     f"`POST /api/lines/{{line_id}}/hot-swap-lot/{{substitute_lot_id}}` and rescan `systems/plant-mes` in place!"
                 )
@@ -502,7 +502,7 @@ class AutoPulseAgent:
             )
 
             md = (
-                f"### 🚀 Zero-Downtime Line Hot-Swap Completed via `synapse build --discover`\n\n"
+                f"### Zero-Downtime Line Hot-Swap Completed via `synapse build --discover`\n\n"
                 f"{swap_headline}\n"
                 f"{hold_status_line}"
             )
@@ -547,7 +547,6 @@ class AutoPulseAgent:
             scar = dry_run["draft_8d_scar"]
 
             rows_md = []
-            # Rank: 1) Dock pre-marriage imminent cutover (ASN-7748: 4.5h), 2) Active NHTSA TREAD safety claims (ASN-7741), 3) Air hub intercept (ASN-7752)
             for idx, item in enumerate(
                 sorted(
                     enriched,
@@ -560,12 +559,12 @@ class AutoPulseAgent:
                 c = item["contract"]
                 w = item["warranty"]
                 urgency = (
-                    f"🔥 **{item['dock_cutover_hours']}h to Chassis Marriage** (Prevent 520 bad installs!)"
+                    f"**[CRITICAL] {item['dock_cutover_hours']}h to Chassis Marriage** (Prevent 520 bad installs!)"
                     if item["transit_status"] == "AT_OEM_DOCK_UNOPENED"
                     else (
-                        f"🚨 **{w['claim_count']} Field Claims / {w['nhtsa_tread_flag_count']} NHTSA TREAD** ({c['nhtsa_reporting_window_hrs']}h 573 SLA)"
+                        f"**[ALERT] {w['claim_count']} Field Claims / {w['nhtsa_tread_flag_count']} NHTSA TREAD** ({c['nhtsa_reporting_window_hrs']}h 573 SLA)"
                         if w["claim_count"] > 0
-                        else f"✈️ **Air-Hub Intercept Window ({item['dock_cutover_hours']}h)**"
+                        else f"**[TRANSIT] Air-Hub Intercept Window ({item['dock_cutover_hours']}h)**"
                     )
                 )
                 rows_md.append(
@@ -574,16 +573,16 @@ class AutoPulseAgent:
                 )
 
             md = (
-                f"### 🛡️ Cross-System Containment Priority & Clean-Stock Recovery Plan (`{lot_id}`)\n\n"
+                f"### Cross-System Containment Priority & Clean-Stock Recovery Plan (`{lot_id}`)\n\n"
                 f"| Priority | ASN | OEM Account (`[QMS]`) | Exposed Units (`[MES]`) | SLA Penalty (`[QMS]`) | Operational Window (`[MES × QMS]`) |\n"
                 f"| :---: | :--- | :--- | :---: | :---: | :--- |\n"
                 + "\n".join(rows_md)
-                + f"\n\n#### ✅ Clean Substitute Inventory Verification (`[MES]`)\n"
+                + f"\n\n#### Clean Substitute Inventory Verification (`[MES]`)\n"
                 f"- **Total Exposed Outbound Units:** `{genealogy['total_shipped_units']:,} units` of `{part_no}`\n"
                 f"- **Certified Clean Stock Available:** **`{clean_stock['total_clean_available_units']:,} units`** across 2 plants (**2.76× coverage**):\n"
                 f"  1. **`{clean_stock['clean_lots'][0]['lot_id']}`** (`{clean_stock['clean_lots'][0]['plant_bin']}`): **`{clean_stock['clean_lots'][0]['available_units']:,} units`** — covers 100% of exposed shipments from Hyderabad alone!\n"
                 f"  2. **`{clean_stock['clean_lots'][1]['lot_id']}`** (`{clean_stock['clean_lots'][1]['plant_bin']}`): **`{clean_stock['clean_lots'][1]['available_units']:,} units`** — 30 minutes from Chakan Trim Line B (`ASN-7748`) for instant dock swap!\n\n"
-                f"#### 🔒 Guarded Custom Tool Dry-Run Staged (`confirm=False`)\n"
+                f"#### Guarded Custom Tool Dry-Run Staged (`confirm=False`)\n"
                 f"- **Draft 8D SCAR:** `{scar['scar_id']}` · **Required Reserve:** **${fin['total_containment_reserve_usd']:,.2f}** · **8h SLA Penalty Prevented:** **${fin['prevented_8h_sla_penalty_usd']:,.2f}**\n"
                 f"- **Zero database rows changed yet.** Use the **Operator Confirmation Gate** below to commit `{scar['scar_id']}` with `confirm=True`."
             )
@@ -616,9 +615,9 @@ class AutoPulseAgent:
             total_hourly_sla += contract["line_stop_penalty_per_hr_usd"]
 
             claim_badge = (
-                f"🚨 **{w_res['claim_count']} claims** (`DTC C0045-7A`, **{w_res['nhtsa_tread_flag_count']} NHTSA TREAD**, ${w_res['total_claimed_repair_usd']:,.0f})"
+                f"**[ALERT] {w_res['claim_count']} claims** (`DTC C0045-7A`, **{w_res['nhtsa_tread_flag_count']} NHTSA TREAD**, ${w_res['total_claimed_repair_usd']:,.0f})"
                 if w_res["claim_count"] > 0
-                else f"⏳ **0 claims yet** (*{s['transit_status']}*)"
+                else f"**0 claims yet** (*{s['transit_status']}*)"
             )
             joined_rows.append(
                 f"| `{s['asn_id']}` | **{contract['oem_name']}** ({contract['hq_region']}) | "
@@ -629,13 +628,13 @@ class AutoPulseAgent:
         if active_lines:
             ln = active_lines[0]
             line_alert = (
-                f"\n\n> ⚠️ **LIVE SHOP-FLOOR ALERT (`[MES]`):** `{ln['line_id']}` (*{ln['line_name']}*, {ln['plant_site']}) "
+                f"\n\n> **[ALERT] LIVE SHOP-FLOOR RISK (`[MES]`):** `{ln['line_id']}` (*{ln['line_name']}*, {ln['plant_site']}) "
                 f"is **STILL RUNNING `{lot_id}` right now** at `{ln['cadence_units_per_hr']} units/hr` with elevated `{ln['scrap_rate_pct']}%` scrap!"
             )
 
         lot_info = genealogy["lot"]
         md = (
-            f"### 🔍 Cross-System Blast Radius Report for `{lot_id}` (`{lot_info['part_number']}`)\n\n"
+            f"### Cross-System Blast Radius Report for `{lot_id}` (`{lot_info['part_number']}`)\n\n"
             f"- **`[MES]` Lab Root Cause:** *{lot_info['supplier_name']}* — cure temp **`{lot_info['cure_temp_c']}°C`** (`QA_THERMAL_FAIL`, Shore hardness `{lot_info['shore_hardness']}`).\n"
             f"- **`[MES × QMS]` Combined Fleet Exposure:** **`{genealogy['total_shipped_units']:,} units`** across **`{len(shipments)}` OEM shipments**, "
             f"linked to **`{total_claims}` dealer warranty claims**, **`{total_tread}` NHTSA TREAD safety flags** (${total_repair_usd:,.0f} billed repairs), "

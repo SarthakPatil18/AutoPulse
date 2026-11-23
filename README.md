@@ -1,25 +1,67 @@
-# ⚡ AutoPulse — Cross-System Tier-1 Automotive Recall & Line-Stop Copilot
+# AutoPulse — Cross-System Tier-1 Automotive Recall & Line-Stop Copilot
 
-**Built on `@2ndbrainlabs-ai/synapse-cli` (v0.1.9) for the 2nd Brain Labs × Geek Room Vibe-a-thon — Track 3 (`A copilot that works across two systems`)**
+**Built on `@2ndbrainlabs-ai/synapse-cli` (v0.1.9) for the 2nd Brain Labs × Geek Room Vibe-a-thon — Track 3 (A copilot that works across two systems: Auto + Custom + Live `--discover`)**
 
 > **One crisis, two isolated legacy systems, zero rewrites:** Synapse CLI turns a shop-floor **Plant MES API** (Hyderabad/Pune) and a corporate **OEM Warranty & QMS ERP** (Novi/Detroit) into runnable Model Context Protocol (MCP) servers in seconds — combining **Auto Mode**, **Custom Mode** (`confirm: bool` guarded workflow), **least-privilege endpoint curation**, and **live `synapse build --discover` hot-reloading**.
 
 ---
 
-## 🏆 For Judges — Official Track 3 Deliverables & Rubric Matrix
+## High-DPI Visual Walkthrough
 
-| Official Track 3 Requirement | How AutoPulse Delivers It | Where to Verify |
-| :--- | :--- | :--- |
-| **Two separate codebases turned into two MCP servers with Synapse** | **System 1 (`systems/plant-mes`):** Unmodified FastAPI + SQLite shop-floor MES → `systems/plant-mes/synapse_auto_server.py` (`sess_423a20d8…`)<br/>**System 2 (`systems/warranty-qms`):** Unmodified FastAPI + SQLite OEM Warranty ERP → `systems/warranty-qms/synapse_auto_server.py` (`sess_66e46843…`) + Optional **Custom Mode** server `execute_containment_workflow_server.py` | `systems/plant-mes/synapse_auto_server.py`<br/>`systems/warranty-qms/synapse_auto_server.py`<br/>`systems/warranty-qms/execute_containment_workflow_server.py` |
-| **Least-privilege endpoint curation** *(Page 7: "Expose only what the agent needs… counts in judging")* | **8 safe endpoints exposed out of 18 total legacy HTTP routes.** Dangerous PLC power-kill (`/internal/plc/emergency-halt`), audit-wiping (`DELETE /admin/lots/{id}/purge`), treasury wire (`/internal/credit-memo/wire`), and employee/VIN owner PII routes are strictly withheld. | UI Tab `🛡️ Least-Privilege & MCP Configs` & `test_2_least_privilege_mcp_curation` |
-| **At least two questions needing both systems** | **Q1 (Blast Radius & Telemetry Join):** Joins `LOT-2026-884` genealogy (`ASN-7741`, `ASN-7748`, `ASN-7752`, `LINE-HYD-02`) from MES with Novi dealer `DTC C0045-7A` claims, NHTSA TREAD flags, and $/hr SLA penalties from QMS.<br/>**Q2 (Urgency Ranking, Clean-Stock & Guarded Dry-Run):** Joins Chakan `4.5h` dock cutover & clean bin stock (`4,250 units`) from MES with OEM SLA contracts & stages an 8D SCAR containment preview (`confirm=False`). | UI `Step 01` & `Step 02` · `python -m copilot.cli demo` · `test_3` & `test_4` |
-| **Confirmation step before mutating data + idempotency** | `execute_containment_workflow` enforces `confirm=False` dry-run first, unlocks `confirm=True` only via human sign-off, and blocks duplicate reserves via ASN + SHA-256 idempotency. | `copilot/agent.py` · `test_4_cross_system_q2_confirmation_gate_and_idempotency` |
-| **Live endpoint addition + `synapse build --discover` + immediate agent use** | Ships `POST /api/lines/{line_id}/hot-swap-lot/{substitute_lot_id}` (`hot_swap_routes.py`), runs the **real `@2ndbrainlabs-ai/synapse-cli` `synapse build --discover`** (`4 → 5 tools` in <1s), hot-reloads MCP `stdio`, and immediately swaps `LINE-HYD-02` onto clean stock with zero line-stop! | UI Tab `🔬 Live synapse build --discover` · `./scripts/live_discover.sh` · `test_5` |
-| **NHTSA & Executive Containment Audit Brief (.md Export)** | Real-time IATF-16949 / NHTSA 49 CFR Part 573 audit brief joining `LOT-2026-884` genealogy, DTC `C0045-7A` claims, active `HOLD-*` quarantine IDs, $336.5k reserve vs $840k SLA savings math, and live MCP tool call latencies. | UI Topbar Button, `GET /api/incident-report` & `test_6` |
+### 01 Console Overview & Multi-Silo Baseline
+![AutoPulse Console Overview](docs/screenshots/01-console-overview.png)
+*Utilitarian bento layout displaying key operational metrics ($336.5k reserve, $840k prevented SLA penalty), registered silo topologies (Plant MES :8201 and Warranty QMS :8202), and live Synapse terminal output.*
 
 ---
 
-## 🏗️ Architecture & Strict Domain Isolation
+### 02 Cross-System Blast Radius Investigation (Question 1)
+![Cross-System Blast Radius Investigation](docs/screenshots/02-cross-system-blast-radius.png)
+*Real-time cross-system join linking LOT-2026-884 genealogy across 3 outbound shipments (1,540 units) to dealer DTC C0045-7A warranty claims, NHTSA TREAD flags, and live shop-floor line risk on LINE-HYD-02.*
+
+---
+
+### 03 Confirmation Gate & 8D SCAR Containment Hold (Question 2)
+![Guarded Containment Confirmation Gate](docs/screenshots/03-confirmation-gate-and-hold.png)
+*Featured `#26251e` confirmation card enforcing human operator sign-off before committing a $336,500.00 containment hold reserve. Guarantees SHA-256 idempotency and blocks duplicate mutations.*
+
+---
+
+### 04 Live Synapse `--discover` & Zero-Downtime Hot-Swap (Steps 3 & 4)
+![Live Synapse Build Discover and Hot Swap](docs/screenshots/04-live-synapse-discover-hot-swap.png)
+*Incremental route detection via `synapse build --local --auto --discover`. AutoPulse hot-loads the newly extracted `hot_swap_line_lot` tool (expanding the hub from 4 to 5 tools) and executes the swap with zero downtime.*
+
+---
+
+## For Judges — Track 3 Deliverables & Rubric Matrix
+
+| Track 3 Requirement | How AutoPulse Delivers It | Implementation Reference |
+| :--- | :--- | :--- |
+| **Two separate codebases turned into two MCP servers with Synapse** | **System 1 (`systems/plant-mes`):** FastAPI + SQLite shop-floor MES -> `systems/plant-mes/synapse_auto_server.py`<br/>**System 2 (`systems/warranty-qms`):** FastAPI + SQLite OEM Warranty ERP -> `systems/warranty-qms/synapse_auto_server.py` + **Custom Mode** server `execute_containment_workflow_server.py` | `systems/plant-mes/synapse_auto_server.py`<br/>`systems/warranty-qms/synapse_auto_server.py`<br/>`systems/warranty-qms/execute_containment_workflow_server.py` |
+| **Least-privilege endpoint curation** | **8 safe endpoints exposed out of 18 total legacy HTTP routes.** Dangerous PLC power-kill (`/internal/plc/emergency-halt`), audit-wiping (`DELETE /admin/lots/{id}/purge`), treasury wire (`/internal/credit-memo/wire`), and customer PII routes are strictly withheld. | `tests/test_autopulse_e2e.py::test_2_least_privilege_mcp_curation` |
+| **At least two questions needing both systems** | **Q1 (Blast Radius & Telemetry Join):** Joins `LOT-2026-884` genealogy (`ASN-7741`, `ASN-7748`, `ASN-7752`, `LINE-HYD-02`) from MES with dealer `DTC C0045-7A` claims, NHTSA TREAD flags, and hourly SLA penalties from QMS.<br/>**Q2 (Urgency Ranking, Clean-Stock & Guarded Dry-Run):** Joins clean bin stock (`4,250 units`, 2.76x coverage) from MES with OEM SLA contracts and stages an 8D SCAR containment preview (`confirm=False`). | `tests/test_autopulse_e2e.py::test_3_cross_system_question_1_blast_radius`<br/>`tests/test_autopulse_e2e.py::test_4_cross_system_q2_confirmation_gate_and_idempotency` |
+| **Confirmation step before mutating data + idempotency** | `execute_containment_workflow` enforces `confirm=False` dry-run first, commits `confirm=True` only via human sign-off, and blocks duplicate reserves via SHA-256 idempotency. | `copilot/agent.py`<br/>`tests/test_autopulse_e2e.py::test_4_cross_system_q2_confirmation_gate_and_idempotency` |
+| **Live endpoint addition + `synapse build --discover` + immediate agent use** | Hot-swaps `POST /api/lines/{line_id}/hot-swap-lot/{substitute_lot_id}`, runs real `@2ndbrainlabs-ai/synapse-cli` `synapse build --discover` (`4 -> 5 tools` in <1s), hot-reloads MCP stdio, and immediately executes `hot_swap_line_lot` to restore nominal line health with zero downtime. | `copilot/discover_manager.py`<br/>`scripts/live_discover.sh`<br/>`tests/test_autopulse_e2e.py::test_5_live_synapse_discover_and_immediate_agent_use` |
+| **NHTSA & Executive Containment Audit Brief (.md Export)** | Real-time IATF-16949 / NHTSA 49 CFR Part 573 compliance audit brief joining `LOT-2026-884` genealogy, DTC claims, active hold IDs, financial reserve math, and tool latencies. | `GET /api/incident-report`<br/>`tests/test_autopulse_e2e.py::test_6_exportable_incident_audit_brief` |
+
+---
+
+## Deterministic Verification & Financial Ledger
+
+| Metric / Parameter | Value | System Source | Verification Check |
+| :--- | :--- | :--- | :--- |
+| **Defective Batch ID** | `LOT-2026-884` | Plant MES | Shore Hardness 82A, Cure Temp 195.4°C (+25.4°C excursion) |
+| **Exposed Outbound Units** | `1,540` units | Plant MES | ASN-7741 (640u), ASN-7748 (520u), ASN-7752 (380u) |
+| **Field Warranty Claims** | `14` claims ($42,800) | Warranty QMS | DTC C0045-7A hydraulic brake pressure loss |
+| **NHTSA TREAD Safety Flags** | `2` safety flags | Warranty QMS | Critical hydraulic pressure loss reports |
+| **Certified Clean Stock** | `4,250` units | Plant MES | LOT-2026-912 (1,850u), LOT-2026-915 (2,400u) — 2.76x coverage |
+| **Containment Reserve** | `$336,500.00` | Warranty QMS | Ring-fenced warranty reserve across all 3 ASNs |
+| **Prevented 8h SLA Penalty** | `$840,000.00` | Warranty QMS | Prevented OEM assembly line-down penalties |
+| **Net Operational Savings** | **`$503,500.00`** | Cross-System | Net financial advantage achieved by rapid containment |
+| **Idempotency Guarantee** | `ASN_ALREADY_CONTAINED` | Warranty QMS | SHA-256 fingerprint prevents duplicate financial reserves |
+
+---
+
+## Architecture & Strict Domain Isolation
 
 ```mermaid
 flowchart TD
@@ -70,7 +112,7 @@ flowchart TD
     MCP3 <-->|stdio JSON-RPC 2.0| HUB
 
     subgraph CONSUMERS["MCP Client Interfaces"]
-        UI["AutoPulse War-Room Console (:8101)<br/>• Live Twin Telemetry<br/>• Live Discover Studio<br/>• NHTSA Audit Brief Export"]
+        UI["AutoPulse War-Room Console (:8101)<br/>• Utilitarian Bento Layout<br/>• Live Discover Studio<br/>• NHTSA Audit Brief Export"]
         CLI["Terminal CLI (python -m copilot.cli demo)"]
         DESK["Claude Desktop / Cursor IDE (claude_desktop_and_cursor.json)"]
     end
@@ -80,86 +122,69 @@ flowchart TD
     HUB --> DESK
 ```
 
-```text
- ┌────────────────────────────────────────────────────────────────────────────┐
- │ SYSTEM 1: systems/plant-mes (FastAPI · :8201 · plant_mes.db)               │
- │  • Supplier elastomer/metal batch lots (LOT-2026-884, LOT-2026-912, -915)  │
- │  • Hyderabad & Pune CNC cells (LINE-HYD-02) + outbound ASN manifests       │
- │  • ZERO warranty claims, ZERO DTC codes, ZERO OEM SLA penalty rates        │
- └───────────────────────┬────────────────────────────────────────────────────┘
-                         │  synapse build --auto (+ live --discover: 4 -> 5 tools)
-                         ▼
-         [ MCP Server #1: systems/plant-mes/synapse_auto_server.py ]
-                         │
-                         │  Official Python MCP SDK (stdio JSON-RPC 2.0)
-                         ▼
- ┌────────────────────────────────────────────────────────────────────────────┐
- │ AUTOPULSE CROSS-SYSTEM COPILOT & WAR-ROOM CONSOLE (:8101)                  │
- │  • Joins MES × QMS by `asn_id` & `oem_code`                                │
- │  • Live JSON-RPC 2.0 MCP Wire Inspector + Human Confirmation Gate          │
- │  • Works with Groq / Gemini / OpenAI / Anthropic OR Zero-Key Real MCP Mode │
- └───────────────────────▲────────────────────────────────────────────────────┘
-                         │  Official Python MCP SDK (stdio JSON-RPC 2.0)
-                         │
-         [ MCP Server #2: systems/warranty-qms/synapse_auto_server.py ]
-         [ MCP Server #3: execute_containment_workflow_server.py (Custom) ]
-                         ▲
-                         │  synapse build --auto + synapse build --custom
- ┌───────────────────────┴────────────────────────────────────────────────────┐
- │ SYSTEM 2: systems/warranty-qms (FastAPI · :8202 · warranty_qms.db)         │
- │  • Dealer warranty claims (DTC C0045-7A) & NHTSA TREAD safety flags        │
- │  • OEM SLA contracts ($28k–$42k/hr line-stop penalties) & 8D SCAR holds    │
- │  • ZERO raw lot numbers, ZERO shop-floor line IDs, ZERO bin stock          │
- └────────────────────────────────────────────────────────────────────────────┘
-```
-
 ---
 
-## 🚀 60-Second Quickstart
+## Quickstart & Verification
 
 ### Prerequisites
 - **Node.js 20+** and **Python 3.12+**
-- Install Synapse CLI:
-  ```bash
-  npm install -g @2ndbrainlabs-ai/synapse-cli @2ndbrainlabs-ai/synapse-mcp
-  pip install -r requirements.txt
-  ```
+- Synapse CLI (`@2ndbrainlabs-ai/synapse-cli@0.1.9`)
 
-### Option A — Launch the Interactive War-Room Web Console (Recommended!)
+```bash
+# 1. Install Synapse CLI and Python dependencies
+npm install -g @2ndbrainlabs-ai/synapse-cli @2ndbrainlabs-ai/synapse-mcp
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### Launch Interactive War-Room Web Console
 ```bash
 python scripts/start_all.py
 ```
-Open **`http://localhost:8101`** — works **immediately with zero API keys required** (executes 100% real MCP `stdio` JSON-RPC 2.0 tool calls through Synapse's generated servers against both live SQLite FastAPI apps!).
-- Want live cloud LLM tool-calling? Click **`⚙ Engine`** in the top bar (or set `GROQ_API_KEY` / `GEMINI_API_KEY` / `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` in `.env`).
+Open **`http://localhost:8101`** — runs immediately with zero external API keys required (executes 100% real MCP stdio JSON-RPC 2.0 tool calls through Synapse's generated servers against both live SQLite FastAPI backends).
 
-### Option B — Run the Complete 4-Step Walkthrough in Terminal CLI
-```bash
-# With systems running (or let pytest launch them automatically below):
-python -m copilot.cli demo
-```
-
-### Option C — Run the Automated End-to-End Verification Suite
+### Run Automated End-to-End Test Suite
 ```bash
 pytest -v tests/test_autopulse_e2e.py
 ```
-Spins up both isolated FastAPI backends, verifies schema isolation, checks least-privilege MCP curation, verifies Cross-System Q1 & Q2 + human confirmation gate + SHA-256 idempotency, runs the **real `@2ndbrainlabs-ai/synapse-cli` `synapse build --discover`** (`4 → 5 tools`), and verifies immediate post-discovery line hot-swap!
+Spins up both isolated FastAPI backends, verifies domain schema isolation, checks least-privilege MCP curation, verifies Cross-System Q1 & Q2 + human confirmation gate + SHA-256 idempotency, executes live `@2ndbrainlabs-ai/synapse-cli` `synapse build --discover` (`4 -> 5 tools`), and validates immediate post-discovery line hot-swap.
 
 ---
 
-## 🛡️ Why Least-Privilege Endpoint Selection Matters Here
+## Least-Privilege Endpoint Selection Governance
 
-| System | Exposed Tools (`Synapse MCP`) | Deliberately Withheld Routes | Why Withheld |
+| System | Exposed Tools (`Synapse MCP`) | Deliberately Withheld Routes | Governance Reason |
 | :--- | :--- | :--- | :--- |
-| **`plant-mes`** | `trace_lot_genealogy`<br/>`list_clean_substitute_lots`<br/>`get_production_lines_status`<br/>`get_shipment_manifest`<br/>*(+ `hot_swap_line_lot` via `--discover`)* | `POST /internal/plc/emergency-halt`<br/>`DELETE /admin/lots/{lot_id}/purge`<br/>`GET /internal/employees/badge-scans`<br/>`GET /health` | Prevents hallucinated $28k–$42k/hr PLC line-stops, preserves IATF-16949 audit trails, and protects shop-floor worker biometric PII. |
-| **`warranty-qms`** | `get_warranty_claims_by_shipment`<br/>`get_oem_sla_contract`<br/>`list_active_containment_holds`<br/>`get_trending_dtc_faults`<br/>+ Custom: `execute_containment_workflow` | `POST /internal/qms/quarantine-asn`<br/>`POST /internal/credit-memo/wire`<br/>`GET /internal/vin-owners/pii`<br/>`GET /health` | Forces all state changes through the composed `confirm: bool` Custom workflow tool and keeps retail vehicle owner PII out of LLM context. |
+| **`plant-mes`** | `trace_lot_genealogy`<br/>`list_clean_substitute_lots`<br/>`get_production_lines_status`<br/>*(+ `hot_swap_line_lot` via `--discover`)* | `POST /internal/plc/emergency-halt`<br/>`DELETE /admin/lots/{lot_id}/purge`<br/>`GET /internal/employees/badge-scans`<br/>`GET /health` | Prevents hallucinated $28k–$42k/hr PLC line-stops, preserves IATF-16949 audit trails, and protects worker biometric PII. |
+| **`warranty-qms`** | `get_warranty_claims_by_shipment`<br/>`get_oem_sla_contract`<br/>`list_active_containment_holds`<br/>`get_trending_dtc_faults`<br/>+ Custom: `execute_containment_workflow` | `POST /internal/qms/quarantine-asn`<br/>`POST /internal/credit-memo/wire`<br/>`GET /internal/vin-owners/pii`<br/>`GET /health` | Enforces all state mutations through the composed `confirm: bool` Custom workflow tool and isolates vehicle owner PII. |
 
 ---
 
-## 🔌 Using the Generated Servers in Claude Desktop or Cursor
+## Using Generated Servers in Claude Desktop or Cursor
 
-Copy `mcp-configs/claude_desktop_and_cursor.json` (or grab the live Local / Hosted `@2ndbrainlabs-ai/synapse-mcp` snippet directly from the **🛡️ Least-Privilege & MCP Configs** tab in the UI).
+Copy `mcp-configs/claude_desktop_and_cursor.json` to your local Claude Desktop or Cursor configuration directory:
 
-To rebuild both MCP servers from scratch with Synapse CLI at any time:
+```json
+{
+  "mcpServers": {
+    "plant-mes": {
+      "command": "python",
+      "args": ["-m", "mcp.server.fastmcp", "run", "systems/plant-mes/synapse_auto_server.py"]
+    },
+    "warranty-qms": {
+      "command": "python",
+      "args": ["-m", "mcp.server.fastmcp", "run", "systems/warranty-qms/synapse_auto_server.py"]
+    },
+    "warranty-custom": {
+      "command": "python",
+      "args": ["-m", "mcp.server.fastmcp", "run", "systems/warranty-qms/execute_containment_workflow_server.py"]
+    }
+  }
+}
+```
+
+To regenerate MCP servers from scratch with Synapse CLI:
 ```bash
 ./scripts/build_mcp_servers.sh
 ```

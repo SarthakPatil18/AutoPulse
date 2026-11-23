@@ -27,6 +27,9 @@ def main() -> int:
     env.setdefault("WARRANTY_QMS_URL", "http://127.0.0.1:8202")
     port = env.get("PORT", "8101")
 
+    venv_py = ROOT / ".venv" / "bin" / "python"
+    py_exe = str(venv_py) if venv_py.exists() else sys.executable
+
     procs: list[subprocess.Popen[bytes]] = []
 
     def shutdown(*_: object) -> None:
@@ -46,7 +49,7 @@ def main() -> int:
     print(f"▶ Starting AutoPulse Cross-System Copilot & War-Room UI on http://0.0.0.0:{port} ...")
     procs.append(
         subprocess.Popen(
-            [sys.executable, "-m", "uvicorn", "copilot.server:app", "--host", "0.0.0.0", "--port", port],
+            [py_exe, "-m", "uvicorn", "copilot.server:app", "--host", "0.0.0.0", "--port", port],
             cwd=str(ROOT),
             env=env,
         )
@@ -55,7 +58,7 @@ def main() -> int:
     print("▶ Starting Legacy System 1: plant-mes on http://127.0.0.1:8201 ...")
     procs.append(
         subprocess.Popen(
-            [sys.executable, "-m", "uvicorn", "app:app", "--host", "127.0.0.1", "--port", "8201"],
+            [py_exe, "-m", "uvicorn", "app:app", "--host", "127.0.0.1", "--port", "8201"],
             cwd=str(ROOT / "systems" / "plant-mes"),
             env=env,
         )
@@ -64,7 +67,7 @@ def main() -> int:
     print("▶ Starting Legacy System 2: warranty-qms on http://127.0.0.1:8202 ...")
     procs.append(
         subprocess.Popen(
-            [sys.executable, "-m", "uvicorn", "app:app", "--host", "127.0.0.1", "--port", "8202"],
+            [py_exe, "-m", "uvicorn", "app:app", "--host", "127.0.0.1", "--port", "8202"],
             cwd=str(ROOT / "systems" / "warranty-qms"),
             env=env,
         )

@@ -272,7 +272,7 @@ async def generate_incident_audit_brief(hub_instance: MCPHub) -> dict[str, Any]:
     total_shipped = genealogy.get("total_shipped_units") or 1540
     coverage_ratio = round(total_clean_units / total_shipped, 2)
 
-    report_md = f"""# 🏛️ NHTSA TREAD & Executive Containment Audit Brief
+    report_md = f"""# NHTSA TREAD & Executive Containment Audit Brief
 **Document Reference:** `IATF-16949-D3-{now_slug}`  
 **Generated At:** {now_utc}  
 **Governing Authority:** NHTSA 49 CFR Part 573 Early Warning / OEM Master Quality Agreement  
