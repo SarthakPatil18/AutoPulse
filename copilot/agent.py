@@ -9,9 +9,10 @@ Supports:
      cloud LLM key is configured, ensuring instant, zero-friction judge verification).
 
 Architectural Safety Gate:
-  - `execute_containment_workflow` with `confirm=True` is cryptographically gated behind
-    an operator approval token; unapproved agent calls are coerced to `confirm=False`
-    so the human operator always reviews the exact financial & OEM blast radius first.
+  - A QMS dry-run (`confirm=False`) issues a one-time approval token stored in the
+    warranty database. `confirm=True` commits only when the operator gate presents
+    that token. Model tool calls are coerced to `confirm=False`, and the token is
+    withheld from the model transcript.
 """
 from __future__ import annotations
 
@@ -35,7 +36,7 @@ You operate across TWO strictly isolated legacy enterprise systems exposed via S
 CRITICAL OPERATING RULES:
 - Always join facts across BOTH systems using `asn_id` and `oem_code` when answering cross-system questions.
 - Cite exact numbers, lot IDs, ASN IDs, OEM names, claim counts, NHTSA TREAD flags, dock cutover hours, and SLA $/hr rates from tool outputs. Tag facts with `[MES]` or `[QMS]`.
-- SAFETY GATE: Never mutate QMS containment data without a dry-run preview first (`execute_containment_workflow` with `confirm=False`).
+- SAFETY GATE: Never mutate QMS containment data without a dry-run preview first (`execute_containment_workflow` with `confirm=False`). Do not invent an approval token. The operator gate is the only caller allowed to pass `confirm=True`.
 - If asked to hot-swap an active production line and `hot_swap_line_lot` is NOT in your current tool list, clearly report the MCP capability gap (explain that `plc_emergency_halt` was deliberately withheld for least-privilege safety and that `synapse build --discover` can expose the zero-downtime hot-swap endpoint). Once `hot_swap_line_lot` IS available, call it directly!
 """
 
@@ -94,6 +95,15 @@ class RuntimeLLMConfig:
                     "model": os.environ.get("AUTOPULSE_MODEL", spec["model"]),
                 }
         return None
+
+
+def _redact_approval_token(payload: dict[str, Any]) -> dict[str, Any]:
+    """Hide the one-time QMS token from model transcripts. The operator gate keeps the original."""
+    if not isinstance(payload, dict) or "approval_token" not in payload:
+        return payload
+    hidden = dict(payload)
+    hidden["approval_token"] = "[withheld-until-operator-approval]"
+    return hidden
 
 
 class AutoPulseAgent:
@@ -157,11 +167,19 @@ class AutoPulseAgent:
         if approval_id not in self.pending_approvals:
             return {"ok": False, "error": "INVALID_OR_EXPIRED_APPROVAL_ID"}
 
-        req = self.pending_approvals.pop(approval_id)
-        confirmed_args = {**req["arguments"], "confirm": True}
+        req = self.pending_approvals[approval_id]
+        preview = req.get("preview") or {}
+        token = req.get("mcp_approval_token") or preview.get("approval_token")
+        if not token or token == "[withheld-until-operator-approval]":
+            return {"ok": False, "error": "MISSING_DRY_RUN_TOKEN"}
+
+        confirmed_args = {**req["arguments"], "confirm": True, "approval_token": token}
         t0 = time.perf_counter()
         result, wire_evt = await self.hub.call_tool("execute_containment_workflow", confirmed_args)
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+
+        if result.get("mode") in {"COMMITTED_CONTAINMENT_HOLD", "IDEMPOTENT_DUPLICATE_BLOCKED"}:
+            self.pending_approvals.pop(approval_id, None)
 
         if result.get("mode") == "COMMITTED_CONTAINMENT_HOLD":
             hold = result["hold_record"]
@@ -176,13 +194,32 @@ class AutoPulseAgent:
                 f"(prevents **${fin['prevented_8h_sla_penalty_usd']:,.2f}** in 8h OEM line-stop SLA penalties — net savings **${fin['net_savings_usd']:,.2f}**)\n"
                 f"- **Immutable Audit Fingerprint (`SHA-256`):** `{hold['audit_sha256'][:24]}…`"
             )
-        else:
+        elif result.get("mode") == "IDEMPOTENT_DUPLICATE_BLOCKED":
             conflict = result.get("conflict", {})
             md = (
                 f"### [IDEMPOTENT] Guard Blocked Duplicate Mutation\n\n"
                 f"- Containment `{conflict.get('hold_id', 'HOLD')}` was already committed at `{conflict.get('created_utc', '')}`.\n"
                 f"- Zero duplicate financial reserves were posted."
             )
+        else:
+            return {
+                "ok": False,
+                "approval_id": approval_id,
+                "elapsed_ms": elapsed_ms,
+                "error": result.get("error") or "CONTAINMENT_NOT_COMMITTED",
+                "result": result,
+                "answer_markdown": (
+                    "### [REJECTED] Containment Commit Refused\n\n"
+                    "- The QMS server did not write a hold. The dry-run approval token was missing, expired, or did not match this payload."
+                ),
+                "tool_call": {
+                    "tool_name": "execute_containment_workflow",
+                    "server_id": "warranty-custom",
+                    "arguments": {**confirmed_args, "approval_token": "[withheld-until-operator-approval]"},
+                    "latency_ms": wire_evt["latency_ms"],
+                    "result": _redact_approval_token(result),
+                },
+            }
 
         return {
             "ok": True,
@@ -193,7 +230,7 @@ class AutoPulseAgent:
             "tool_call": {
                 "tool_name": "execute_containment_workflow",
                 "server_id": "warranty-custom",
-                "arguments": confirmed_args,
+                "arguments": {**confirmed_args, "approval_token": "[withheld-until-operator-approval]"},
                 "latency_ms": wire_evt["latency_ms"],
                 "result": result,
             },
@@ -206,12 +243,13 @@ class AutoPulseAgent:
             "approval_id": approval_id,
             "arguments": safe_args,
             "preview": dry_run_result,
+            "mcp_approval_token": dry_run_result.get("approval_token"),
         }
         return {
             "approval_id": approval_id,
             "tool_name": "execute_containment_workflow",
             "arguments": safe_args,
-            "preview": dry_run_result,
+            "preview": _redact_approval_token(dry_run_result),
         }
 
     async def _invoke_guarded_mcp_tool(
@@ -225,8 +263,12 @@ class AutoPulseAgent:
         approval_card: dict[str, Any] | None = None
         if tool_name == "execute_containment_workflow":
             safe_args["confirm"] = False
+            safe_args.pop("approval_token", None)
 
         res, wire_evt = await self.hub.call_tool(tool_name, safe_args)
+        if tool_name == "execute_containment_workflow" and res.get("mode") == "DRY_RUN_CONFIRMATION_REQUIRED":
+            approval_card = self._register_approval_card(safe_args, res)
+        public_res = _redact_approval_token(res)
         tool_calls_log.append(
             {
                 "tool_name": tool_name,
@@ -234,12 +276,10 @@ class AutoPulseAgent:
                 "server_artifact": wire_evt["server_artifact"],
                 "arguments": safe_args,
                 "latency_ms": wire_evt["latency_ms"],
-                "result": res,
+                "result": public_res,
             }
         )
-        if tool_name == "execute_containment_workflow" and res.get("mode") == "DRY_RUN_CONFIRMATION_REQUIRED":
-            approval_card = self._register_approval_card(safe_args, res)
-        return res, approval_card
+        return public_res, approval_card
 
     async def _run_llm_loop(
         self,
@@ -309,7 +349,7 @@ class AutoPulseAgent:
                         {
                             "role": "tool",
                             "tool_call_id": tc["id"],
-                            "content": json.dumps(tool_res),
+                            "content": json.dumps(_redact_approval_token(tool_res)),
                         }
                     )
 
@@ -370,7 +410,7 @@ class AutoPulseAgent:
                         {
                             "type": "tool_result",
                             "tool_use_id": tu["id"],
-                            "content": json.dumps(tool_res),
+                            "content": json.dumps(_redact_approval_token(tool_res)),
                         }
                     )
                 messages.append({"role": "user", "content": tool_results})

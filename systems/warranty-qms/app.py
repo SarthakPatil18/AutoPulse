@@ -66,6 +66,7 @@ def seed_qms_db(force_reset: bool = False) -> None:
             DROP TABLE IF EXISTS asn_oem_registry;
             DROP TABLE IF EXISTS warranty_claims;
             DROP TABLE IF EXISTS containment_holds;
+            DROP TABLE IF EXISTS containment_approval_tokens;
             """
         )
 
@@ -115,6 +116,13 @@ def seed_qms_db(force_reset: bool = False) -> None:
             status TEXT NOT NULL,
             audit_sha256 TEXT NOT NULL,
             created_utc TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS containment_approval_tokens (
+            token TEXT PRIMARY KEY,
+            fingerprint TEXT NOT NULL,
+            expires_at REAL NOT NULL,
+            consumed INTEGER NOT NULL DEFAULT 0
         );
         """
     )

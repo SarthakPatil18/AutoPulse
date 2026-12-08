@@ -68,6 +68,20 @@ class MCPHub:
         self._rpc_counter += 1
         return self._rpc_counter
 
+    def _redact_wire_value(self, value: Any) -> Any:
+        """Keep JSON-RPC frames inspectable without publishing a usable containment token."""
+        if isinstance(value, dict):
+            redacted: dict[str, Any] = {}
+            for key, item in value.items():
+                if key == "approval_token" and isinstance(item, str) and item.startswith("APPR-"):
+                    redacted[key] = "[withheld-until-operator-approval]"
+                else:
+                    redacted[key] = self._redact_wire_value(item)
+            return redacted
+        if isinstance(value, list):
+            return [self._redact_wire_value(item) for item in value]
+        return value
+
     def _record_wire(
         self,
         server_id: str,
@@ -91,12 +105,12 @@ class MCPHub:
                 "jsonrpc": "2.0",
                 "id": rpc_id,
                 "method": method,
-                "params": params,
+                "params": self._redact_wire_value(params),
             },
             "response_frame": {
                 "jsonrpc": "2.0",
                 "id": rpc_id,
-                "result": result,
+                "result": self._redact_wire_value(result),
             },
         }
         self.wire_log.append(event)

@@ -15,7 +15,10 @@ from mcp.server.fastmcp import FastMCP
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from qms_operations import (
     compute_financial_reserve,
+    consume_containment_approval,
+    containment_fingerprint,
     draft_supplier_scar_8d,
+    issue_containment_approval,
     register_containment_hold,
     validate_asn_exposure,
 )
@@ -28,8 +31,9 @@ mcp = FastMCP("warranty-qms-containment")
     description=(
         "Composed atomic QMS containment workflow: validates ASN shipment exposure, computes OEM SLA "
         "financial reserves, drafts an IATF-16949 8D SCAR dossier, and commits an idempotent containment hold. "
-        "SAFETY RULE: Always call with confirm=False first to preview blast radius and require human approval "
-        "before calling with confirm=True."
+        "SAFETY RULE: Call with confirm=False first. That dry-run issues a one-time approval_token. "
+        "confirm=True does not write a hold unless that same token is passed back and still matches "
+        "the ASN set, lot, substitute lot, and reserve. Leave approval_token empty until the operator gate supplies it."
     ),
 )
 def execute_containment_workflow(
@@ -38,6 +42,7 @@ def execute_containment_workflow(
     substitute_lot_id: str,
     reason: str,
     confirm: bool = False,
+    approval_token: str = "",
 ) -> dict[str, Any]:
     asn_list = [item.strip().upper() for item in asn_ids_csv.split(",") if item.strip()]
     if not asn_list:
@@ -58,20 +63,35 @@ def execute_containment_workflow(
         reason=reason,
         total_units=financials["total_units_covered"],
     )
+    fingerprint = containment_fingerprint(
+        exposure["valid_asns"],
+        lot_id,
+        substitute_lot_id,
+        financials["total_containment_reserve_usd"],
+    )
+    preview = {
+        "lot_id": lot_id,
+        "substitute_lot_id": substitute_lot_id,
+        "asn_ids": exposure["valid_asns"],
+        "already_contained_asns": exposure["already_contained_asns"],
+        "oem_exposures": exposure["oem_exposures"],
+        "financial_summary": financials,
+        "draft_8d_scar": scar,
+        "payload_fingerprint": fingerprint,
+    }
 
     if not bool(confirm):
+        ticket = issue_containment_approval(fingerprint)
         return {
             "ok": True,
             "mode": "DRY_RUN_CONFIRMATION_REQUIRED",
             "mutated_database": False,
-            "lot_id": lot_id,
-            "substitute_lot_id": substitute_lot_id,
-            "asn_ids": exposure["valid_asns"],
-            "already_contained_asns": exposure["already_contained_asns"],
-            "oem_exposures": exposure["oem_exposures"],
-            "financial_summary": financials,
-            "draft_8d_scar": scar,
-            "next_step": "Present this dry-run blast-radius summary to the human operator and re-invoke with confirm=True only after explicit approval.",
+            **preview,
+            **ticket,
+            "next_step": (
+                "Present this dry-run blast-radius summary to the human operator. "
+                "Re-invoke with confirm=True and this approval_token only after explicit approval."
+            ),
         }
 
     if exposure["already_contained_asns"]:
@@ -88,6 +108,22 @@ def execute_containment_workflow(
                     f"duplicate financial reserve blocked."
                 ),
             },
+        }
+
+    gate = consume_containment_approval(approval_token, fingerprint)
+    if gate != "ok":
+        return {
+            "ok": False,
+            "mode": "DRY_RUN_CONFIRMATION_REQUIRED",
+            "mutated_database": False,
+            "error": "APPROVAL_TOKEN_REQUIRED",
+            "token_status": gate,
+            **preview,
+            "next_step": (
+                "confirm=True was rejected because the dry-run approval token was missing, expired, "
+                "already used, or did not match this payload. No hold was written. "
+                "Call again with confirm=False to issue a fresh token."
+            ),
         }
 
     commit_result = register_containment_hold(

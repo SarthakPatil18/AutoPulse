@@ -9,7 +9,7 @@ Legacy Corporate Quality Management System & Field Warranty ERP (FastAPI + SQLit
 - `GET /api/warranty/summary/trending-dtcs` — Spiking diagnostic trouble codes across OEM fleets.
 
 ## Composed Guarded Workflow Tool (Synapse Custom Mode)
-- `execute_containment_workflow_server.py` — Composes `validate_asn_exposure`, `compute_financial_reserve`, `draft_supplier_scar_8d`, and `register_containment_hold` from `qms_operations.py` into a single atomic, idempotent tool with mandatory `confirm: bool = False` dry-run preview.
+- `execute_containment_workflow_server.py` — Composes `validate_asn_exposure`, `compute_financial_reserve`, `draft_supplier_scar_8d`, and `register_containment_hold` from `qms_operations.py` into a single atomic, idempotent tool. `confirm=False` previews the reserve and issues a one-time approval token. `confirm=True` writes a hold only when that token is presented.
 
 ## Withheld Legacy Endpoints (Least-Privilege Governance)
 - `POST /internal/qms/quarantine-asn` — Unguarded mutation (replaced by Custom `confirm: bool` workflow).

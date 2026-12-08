@@ -150,9 +150,30 @@ async def test_4_cross_system_q2_confirmation_gate_and_idempotency(mcp_hub: MCPH
     )
     assert res["pending_approval"] is not None
     ap_id = res["pending_approval"]["approval_id"]
+    assert res["pending_approval"]["preview"].get("approval_token") == "[withheld-until-operator-approval]"
+    containment_calls = [tc for tc in res["tool_calls"] if tc["tool_name"] == "execute_containment_workflow"]
+    assert containment_calls
+    assert all(tc["arguments"].get("confirm") is False for tc in containment_calls)
+    assert all("approval_token" not in tc["arguments"] for tc in containment_calls)
 
     holds_before, _ = await mcp_hub.call_tool("list_active_containment_holds", {})
     assert holds_before["hold_count"] == 0
+
+    blocked, _ = await mcp_hub.call_tool(
+        "execute_containment_workflow",
+        {
+            "asn_ids_csv": "ASN-7741,ASN-7748,ASN-7752",
+            "lot_id": "LOT-2026-884",
+            "substitute_lot_id": "LOT-2026-912",
+            "reason": "unapproved direct confirm",
+            "confirm": True,
+        },
+    )
+    assert blocked["mode"] == "DRY_RUN_CONFIRMATION_REQUIRED"
+    assert blocked["mutated_database"] is False
+    assert blocked["error"] == "APPROVAL_TOKEN_REQUIRED"
+    holds_blocked, _ = await mcp_hub.call_tool("list_active_containment_holds", {})
+    assert holds_blocked["hold_count"] == 0
 
     commit = await agent.approve_pending_containment(ap_id)
     assert commit["ok"] is True
@@ -207,6 +228,11 @@ async def test_6_exportable_incident_audit_brief(mcp_hub: MCPHub):
     assert brief["summary"]["containment_reserve_usd"] == 336500.00
     assert brief["summary"]["prevented_8h_sla_usd"] == 840000.00
     assert brief["summary"]["net_savings_usd"] == 503500.00
+    assert brief["summary"]["net_savings_usd"] == round(
+        brief["summary"]["prevented_8h_sla_usd"] - brief["summary"]["containment_reserve_usd"],
+        2,
+    )
+    assert f"${brief['summary']['containment_reserve_usd']:,.2f}" in brief["report_markdown"]
 
     md = brief["report_markdown"]
     assert "LOT-2026-884" in md

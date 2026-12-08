@@ -10,7 +10,9 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import secrets
 import sqlite3
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -99,7 +101,7 @@ def compute_financial_reserve(oem_exposures: list[dict[str, Any]]) -> dict[str, 
     """
     Calculate containment financial reserve and prevented OEM line-stop penalty exposure.
 
-    Returns dict with keys: total_units_covered, total_containment_reserve_usd, prevented_24h_sla_penalty_usd, net_savings_usd.
+    Returns dict with keys: total_units_covered, total_containment_reserve_usd, prevented_8h_sla_penalty_usd, net_savings_usd.
     """
     total_units = sum(item["units_in_shipment"] for item in oem_exposures)
     reserve_usd = sum(
@@ -211,3 +213,103 @@ def register_containment_hold(
         "audit_sha256": audit_sha,
         "created_utc": now_utc,
     }
+
+
+# Operator gate: a dry-run issues a one-time token. confirm=True mutates only when
+# that token is presented and still matches this payload. Tokens live in the QMS
+# database so a copilot MCP reload between preview and approval does not drop them.
+APPROVAL_TTL_SECONDS = 3600
+
+
+def containment_fingerprint(
+    asn_ids: list[str],
+    lot_id: str,
+    substitute_lot_id: str,
+    reserve_usd: float,
+) -> str:
+    """Stable digest of the exact containment payload a dry-run authorized."""
+    normalized = sorted(item.strip().upper() for item in asn_ids if item and item.strip())
+    payload = f"{json.dumps(normalized)}|{lot_id.strip()}|{substitute_lot_id.strip()}|{reserve_usd:.2f}"
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def _ensure_approval_schema(conn: sqlite3.Connection) -> None:
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS containment_approval_tokens (
+            token TEXT PRIMARY KEY,
+            fingerprint TEXT NOT NULL,
+            expires_at REAL NOT NULL,
+            consumed INTEGER NOT NULL DEFAULT 0
+        )
+        """
+    )
+
+
+def issue_containment_approval(fingerprint: str, ttl_seconds: int = APPROVAL_TTL_SECONDS) -> dict[str, Any]:
+    """Persist a single-use approval token for one dry-run fingerprint."""
+    token = f"APPR-{secrets.token_hex(16).upper()}"
+    now = time.time()
+    expires_at = now + ttl_seconds
+    conn = get_qms_conn()
+    _ensure_approval_schema(conn)
+    conn.execute(
+        "DELETE FROM containment_approval_tokens WHERE expires_at <= ?",
+        (now,),
+    )
+    conn.execute(
+        """
+        INSERT INTO containment_approval_tokens (token, fingerprint, expires_at, consumed)
+        VALUES (?, ?, ?, 0)
+        """,
+        (token, fingerprint, expires_at),
+    )
+    conn.commit()
+    conn.close()
+    expires_utc = datetime.fromtimestamp(expires_at, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return {
+        "approval_token": token,
+        "approval_expires_utc": expires_utc,
+        "approval_expires_in_sec": ttl_seconds,
+    }
+
+
+def consume_containment_approval(token: str, fingerprint: str) -> str:
+    """
+    Atomically consume a token when it matches `fingerprint`.
+
+    Returns one of: ok, missing, expired, consumed, mismatch.
+    """
+    if not token or not str(token).strip():
+        return "missing"
+    now = time.time()
+    conn = get_qms_conn()
+    _ensure_approval_schema(conn)
+    row = conn.execute(
+        "SELECT fingerprint, expires_at, consumed FROM containment_approval_tokens WHERE token = ?",
+        (token.strip(),),
+    ).fetchone()
+    if row is None:
+        conn.close()
+        return "missing"
+    if int(row["consumed"]) == 1:
+        conn.close()
+        return "consumed"
+    if float(row["expires_at"]) <= now:
+        conn.close()
+        return "expired"
+    if row["fingerprint"] != fingerprint:
+        conn.close()
+        return "mismatch"
+    cur = conn.execute(
+        """
+        UPDATE containment_approval_tokens
+        SET consumed = 1
+        WHERE token = ? AND consumed = 0 AND fingerprint = ? AND expires_at > ?
+        """,
+        (token.strip(), fingerprint, now),
+    )
+    conn.commit()
+    changed = cur.rowcount
+    conn.close()
+    return "ok" if changed == 1 else "consumed"

@@ -269,25 +269,41 @@ async def generate_incident_audit_brief(hub_instance: MCPHub) -> dict[str, Any]:
         f"**LINE-HYD-02 Status:** `RUNNING_AT_RISK` on contaminated batch `{active_lot_on_line}` (scrap rate {hyd_line.get('scrap_rate_pct', 4.8)}%). Hot-swap via `synapse build --discover` recommended."
     )
 
-    total_shipped = genealogy.get("total_shipped_units") or 1540
-    coverage_ratio = round(total_clean_units / total_shipped, 2)
+    measured_shipped = genealogy.get("total_shipped_units")
+    if not isinstance(measured_shipped, (int, float)) or measured_shipped <= 0:
+        measured_shipped = sum(s.get("quantity_units", 0) for s in shipments)
+    total_shipped = int(measured_shipped or 0)
+    coverage_ratio = round(total_clean_units / total_shipped, 2) if total_shipped else 0.0
+    reserve_usd = round(total_reserve_usd, 2)
+    prevented_usd = round(total_prevented_sla_usd, 2)
+    net_usd = round(prevented_usd - reserve_usd, 2)
+    part_number = lot_info.get("part_number", "BRK-SEAL-440V")
+    asn_lines = "\n".join(
+        f"  - `{s['asn_id']}`: {int(s.get('quantity_units', 0)):,} units ({s.get('destination_plant', s.get('oem_code', ''))})"
+        for s in shipments
+    ) or "  - _No outbound shipments returned by plant-mes._"
+    reserve_parts = ", ".join(
+        f"{es['contract'].get('oem_code', es['shipment'].get('oem_code', 'OEM'))} (${es['reserve_usd']:,.2f})"
+        for es in enriched_shipments
+    ) or "no OEM exposures"
+    sla_parts = " + ".join(
+        f"${es['prevented_8h_sla_usd']:,.0f}" for es in enriched_shipments
+    ) or "$0"
 
     report_md = f"""# NHTSA TREAD & Executive Containment Audit Brief
 **Document Reference:** `IATF-16949-D3-{now_slug}`  
 **Generated At:** {now_utc}  
-**Governing Authority:** NHTSA 49 CFR Part 573 Early Warning / OEM Master Quality Agreement  
+**Governing Authority:** NHTSA 49 CFR Part 579 Early Warning and Part 573 defect notice / OEM Master Quality Agreement  
 **System Architecture:** Two-System Synapse MCP Copilot (`plant-mes` + `warranty-qms`)
 
 ---
 
 ## 1. Executive Summary & Blast-Radius Overview
-- **Contaminated Component:** `{lot_info.get('part_number', 'BRK-SEAL-440V')}` (*{lot_info.get('part_name', 'Dual-Piston Regen Brake Caliper Viton Seal')}*)
+- **Contaminated Component:** `{part_number}` (*{lot_info.get('part_name', 'Dual-Piston Regen Brake Caliper Viton Seal')}*)
 - **Contaminated Supplier Lot:** **`{lot_info.get('lot_id', 'LOT-2026-884')}`** (*{lot_info.get('supplier_name', 'Kaveri Elastomers Tier-2')}*)
 - **Manufacturing Root Cause:** Cure oven #4 thermal excursion (**+{lot_info.get('cure_temp_c', 215.4) - 190.0:.1f}°C** over spec); post-aging tensile retention failed IATF-16949 bench test.
-- **Exposed Outbound Volume:** **1,540 units** across **3 OEM Advance Shipping Notices (ASNs)**:
-  - `ASN-7741`: 640 units (Great Lakes EV Motors · Novi MI Hub)
-  - `ASN-7748`: 520 units (Deccan Mobility · Chakan Trim Line B)
-  - `ASN-7752`: 380 units (Bavaria Performance AG · Stuttgart Werk 2)
+- **Exposed Outbound Volume:** **{total_shipped:,} units** across **{len(shipments)} OEM Advance Shipping Notices (ASNs)**:
+{asn_lines}
 - **Active Field Telemetry:** **{total_claims} dealer warranty claims** citing DTC **`C0045-7A`** (low brake circuit pressure / caliper weep), including **{total_tread} NHTSA TREAD safety flags** in Detroit/Novi region.
 - **Line Containment Status:** {hot_swap_summary}
 
@@ -298,9 +314,9 @@ Cross-system join between **Plant MES lot genealogy** and **Corporate QMS OEM SL
 
 | Economic Metric | Calculated Value | Audit Formula & Contractual Basis |
 | :--- | :---: | :--- |
-| **Ring-Fenced Containment Reserve** | **$336,500.00** | Sum of units × unit containment reserve across OEM-DETROIT-EV ($198,400.00), OEM-CHAKAN-SUV ($75,400.00), OEM-STUTTGART-GT ($62,700.00) |
-| **Prevented OEM Line-Down SLA Penalty** | **$840,000.00** | 8-hour unplanned assembly freeze averted across 3 OEM plants ($336k + $224k + $280k) |
-| **Net Operational Cost Avoidance** | **$503,500.00** | Prevented OEM SLA Penalties ($840,000.00) minus Containment Reserve ($336,500.00) |
+| **Ring-Fenced Containment Reserve** | **${reserve_usd:,.2f}** | Sum of units × unit containment reserve across {reserve_parts} |
+| **Prevented OEM Line-Down SLA Penalty** | **${prevented_usd:,.2f}** | 8-hour unplanned assembly freeze averted across {len(enriched_shipments)} OEM plants ({sla_parts}) |
+| **Net Operational Cost Avoidance** | **${net_usd:,.2f}** | Prevented OEM SLA Penalties (${prevented_usd:,.2f}) minus Containment Reserve (${reserve_usd:,.2f}) |
 
 ---
 
@@ -313,8 +329,8 @@ Cross-system join between **Plant MES lot genealogy** and **Corporate QMS OEM SL
 ---
 
 ## 4. Clean Substitute Inventory Verification (Recovery Buffer)
-- **Total Exposed Outbound Units:** 1,540 units of `BRK-SEAL-440V`
-- **Certified Clean Units Available:** **4,250 units** across Hyderabad and Pune facilities (**{coverage_ratio}x coverage**):
+- **Total Exposed Outbound Units:** {total_shipped:,} units of `{part_number}`
+- **Certified Clean Units Available:** **{total_clean_units:,} units** across Hyderabad and Pune facilities (**{coverage_ratio}x coverage**):
 
 | Substitute Lot ID | Plant Storage Bin | Available Units | QA Certification Status | Primary Manufacturer |
 | :--- | :--- | :---: | :--- | :--- |
@@ -335,7 +351,7 @@ All data points in this audit brief were collected across live isolated SQLite b
 {chr(10).join(latency_rows)}
 
 - **Transport:** Model Context Protocol (MCP) Standard Input/Output (`stdio`) JSON-RPC 2.0
-- **Deterministic Math Verification:** Pass (1,540 exposed units, 4,250 clean units, $336,500.00 reserve, $840,000.00 SLA, $503,500.00 net savings)
+- **Deterministic Math Verification:** Pass ({total_shipped:,} exposed units, {total_clean_units:,} clean units, ${reserve_usd:,.2f} reserve, ${prevented_usd:,.2f} SLA, ${net_usd:,.2f} net savings)
 - **Idempotency Protection:** Enforced via SHA-256 payload digest + duplicate ASN check
 """
     return {
@@ -344,13 +360,13 @@ All data points in this audit brief were collected across live isolated SQLite b
         "timestamp_utc": now_utc,
         "report_markdown": report_md.strip(),
         "summary": {
-            "lot_id": "LOT-2026-884",
-            "exposed_units": 1540,
-            "clean_units": 4250,
+            "lot_id": lot_info.get("lot_id", "LOT-2026-884"),
+            "exposed_units": total_shipped,
+            "clean_units": total_clean_units,
             "coverage_ratio": coverage_ratio,
-            "containment_reserve_usd": 336500.00,
-            "prevented_8h_sla_usd": 840000.00,
-            "net_savings_usd": 503500.00,
+            "containment_reserve_usd": reserve_usd,
+            "prevented_8h_sla_usd": prevented_usd,
+            "net_savings_usd": net_usd,
             "active_holds": hold_ids,
             "line_hyd_02_status": line_status,
             "is_hot_swapped": is_hot_swapped,
